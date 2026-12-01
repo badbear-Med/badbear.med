@@ -465,3 +465,21 @@
 #average-calculator input.average-pass { background: #dceeff; color: #123f76; border-color: #2866a6; font-weight: 700; }
 #average-calculator input.average-fail { background: #ffe0e4; color: #861a2c; border-color: #b23448; font-weight: 700; }
 #average-calculator tfoot small { display: block; }
+
+#average-calculator .average-scroll { position: relative; isolation: isolate; }
+#average-calculator .average-watermark {
+  position: absolute;
+  inset: 50% 0 auto;
+  transform: translateY(-50%);
+  text-align: center;
+  color: #234f80;
+  opacity: .10;
+  font-size: clamp(1.65rem, 6vw, 5rem);
+  font-weight: 900;
+  letter-spacing: .05em;
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+  z-index: -1;
+}
+#average-calculator .average-table, #average-calculator tbody tr:not(.average-group) > * { background: transparent; }
