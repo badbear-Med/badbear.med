@@ -8,32 +8,43 @@ if(fragment.has("acceso")){
 function clear() { $("average-form")?.reset(); if ($("average-calculator")) $("average-calculator").open=false; $("campus-menu-logout").hidden=true; try{sessionStorage.removeItem(sessionKey);sessionStorage.removeItem(profileKey)}catch(_){} $("campus-progress-count").textContent="Inicia sesión para consultar tu avance.";$("campus-progress-fill").value=0;$("campus-progress-status").textContent="";token="";items=[];$("grades").replaceChildren();$("grades-private-area").hidden=true;$("student-name").textContent="";$("student-code").textContent="";$("results").hidden=true;$("entry").hidden=false; }
 const averageForm = $("average-form");
 if (averageForm) {
-  const standaloneWeights = {general: 5.5, trauma: 3, pediatria: 0.5};
-  const mixWeights = {tecnicas: 1, torax: 0.5, anestesia: 0.5, plastica: 0.5, cabeza: 0.5};
+  const fields = [...averageForm.querySelectorAll("[data-credits]")].map(input => ({
+    input,
+    credits: Number(input.dataset.credits),
+    isMix: input.hasAttribute("data-mix"),
+    contribution: input.closest("tr").querySelector("output"),
+  }));
+  const totalCredits = fields.reduce((sum, field) => sum + field.credits, 0);
+  const mixFields = fields.filter(field => field.isMix);
+  const mixCredits = mixFields.reduce((sum, field) => sum + field.credits, 0);
   const format = new Intl.NumberFormat("es-PE", {minimumFractionDigits: 2, maximumFractionDigits: 2});
 
-  function weightedPoints(weights) {
-    let points = 0;
-    for (const [name, weight] of Object.entries(weights)) {
-      const field = averageForm.elements.namedItem(name);
-      if (!field.validity.valid) return null;
-      points += field.valueAsNumber * weight;
+  function updateAverage(reset = false) {
+    let filled = 0;
+    let mixFilled = 0;
+    let totalPoints = 0;
+    let mixPoints = 0;
+    for (const {input, credits, isMix, contribution} of fields) {
+      const valid = !reset && input.validity.valid;
+      contribution.textContent = "—";
+      if (!valid) continue;
+      const points = input.valueAsNumber * credits;
+      contribution.textContent = format.format(points / totalCredits);
+      filled += 1;
+      totalPoints += points;
+      if (isMix) {
+        mixPoints += points;
+        mixFilled += 1;
+      }
     }
-    return points;
+    $("average-mix").textContent = mixFilled === mixFields.length ? format.format(mixPoints / mixCredits) : "—";
+    $("average-total").textContent = filled === fields.length ? format.format(totalPoints / totalCredits) : "—";
+    $("average-status").textContent = `${filled} de ${fields.length} notas válidas · escala de 0 a 20.`;
   }
 
-  averageForm.addEventListener("input", () => {
-    const mix = weightedPoints(mixWeights);
-    const standalone = weightedPoints(standaloneWeights);
-    $("average-mix").textContent = mix === null ? "—" : format.format(mix / 3);
-    $("average-total").textContent = mix === null || standalone === null
-      ? "—" : format.format((mix + standalone) / 12);
-  });
+  averageForm.addEventListener("input", () => updateAverage());
   averageForm.addEventListener("submit", event => event.preventDefault());
-  averageForm.addEventListener("reset", () => {
-    $("average-mix").textContent = "—";
-    $("average-total").textContent = "—";
-  });
+  averageForm.addEventListener("reset", () => updateAverage(true));
 }
 function render() {
   const data=items.filter(x=>!$("course").value||x.curso===$("course").value);$("grades").replaceChildren();
