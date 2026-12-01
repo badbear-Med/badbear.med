@@ -461,3 +461,7 @@
 #average-calculator input:user-invalid { border-color: #a12935; background: #fff0f2; }
 #average-calculator :is(tfoot, .average-group) { background: #e1eefc; color: #122e4d; font-weight: 700; }
 #average-calculator tfoot td:last-child { background: #fff0a6; color: #332400; font-size: 1.15em; }
+
+#average-calculator input.average-pass { background: #dceeff; color: #123f76; border-color: #2866a6; font-weight: 700; }
+#average-calculator input.average-fail { background: #ffe0e4; color: #861a2c; border-color: #b23448; font-weight: 700; }
+#average-calculator tfoot small { display: block; }

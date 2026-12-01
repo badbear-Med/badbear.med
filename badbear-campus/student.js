@@ -26,6 +26,8 @@ if (averageForm) {
     let mixPoints = 0;
     for (const {input, credits, isMix, contribution} of fields) {
       const valid = !reset && input.validity.valid;
+      input.classList.toggle("average-pass", valid && input.valueAsNumber >= 11);
+      input.classList.toggle("average-fail", valid && input.valueAsNumber < 11);
       contribution.textContent = "—";
       if (!valid) continue;
       const points = input.valueAsNumber * credits;
