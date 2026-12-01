@@ -446,3 +446,18 @@
 @media(max-width:760px) {
   .student-portal .campus-spotlight {grid-template-columns:minmax(0,1fr)}
 }
+
+/* Cirugía I weighted average */
+#average-calculator { margin-block: 1rem; }
+#average-calculator summary { cursor: pointer; }
+.average-scroll { overflow-x: auto; margin-block: .9rem; border: 1px solid #bacde2; border-radius: .65rem; }
+#average-calculator .average-table { width: 100%; min-width: 33rem; margin: 0; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+#average-calculator th, #average-calculator td { padding: .5rem .65rem; border: 1px solid #bacde2; }
+#average-calculator thead th { background: #234f80; color: #fff; }
+#average-calculator tbody th { text-align: left; }
+#average-calculator td { text-align: center; }
+#average-calculator label { margin: 0; }
+#average-calculator input { width: 5rem; min-width: 0; margin: 0; padding: .35rem; text-align: center; background: #edf6ff; color: #122e4d; border: 1px solid #5888b8; }
+#average-calculator input:user-invalid { border-color: #a12935; background: #fff0f2; }
+#average-calculator :is(tfoot, .average-group) { background: #e1eefc; color: #122e4d; font-weight: 700; }
+#average-calculator tfoot td:last-child { background: #fff0a6; color: #332400; font-size: 1.15em; }
