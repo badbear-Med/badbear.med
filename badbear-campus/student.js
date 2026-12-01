@@ -5,7 +5,36 @@ if(fragment.has("acceso")){
   const candidate=fragment.get("acceso")||"";history.replaceState(null,"",location.pathname+location.search);
   if(/^[a-f0-9]{64}$/.test(candidate)){emailToken=candidate;$("email-finish").hidden=false;$("entry").hidden=true}else message("El enlace es inválido. Solicita uno nuevo.","error");
 }
-function clear() { $("campus-menu-logout").hidden=true; try{sessionStorage.removeItem(sessionKey);sessionStorage.removeItem(profileKey)}catch(_){} $("campus-progress-count").textContent="Inicia sesión para consultar tu avance.";$("campus-progress-fill").value=0;$("campus-progress-status").textContent="";token="";items=[];$("grades").replaceChildren();$("grades-private-area").hidden=true;$("student-name").textContent="";$("student-code").textContent="";$("results").hidden=true;$("entry").hidden=false; }
+function clear() { $("average-form")?.reset(); if ($("average-calculator")) $("average-calculator").open=false; $("campus-menu-logout").hidden=true; try{sessionStorage.removeItem(sessionKey);sessionStorage.removeItem(profileKey)}catch(_){} $("campus-progress-count").textContent="Inicia sesión para consultar tu avance.";$("campus-progress-fill").value=0;$("campus-progress-status").textContent="";token="";items=[];$("grades").replaceChildren();$("grades-private-area").hidden=true;$("student-name").textContent="";$("student-code").textContent="";$("results").hidden=true;$("entry").hidden=false; }
+const averageForm = $("average-form");
+if (averageForm) {
+  const standaloneWeights = {general: 5.5, trauma: 3, pediatria: 0.5};
+  const mixWeights = {tecnicas: 1, torax: 0.5, anestesia: 0.5, plastica: 0.5, cabeza: 0.5};
+  const format = new Intl.NumberFormat("es-PE", {minimumFractionDigits: 2, maximumFractionDigits: 2});
+
+  function weightedPoints(weights) {
+    let points = 0;
+    for (const [name, weight] of Object.entries(weights)) {
+      const field = averageForm.elements.namedItem(name);
+      if (!field.validity.valid) return null;
+      points += field.valueAsNumber * weight;
+    }
+    return points;
+  }
+
+  averageForm.addEventListener("input", () => {
+    const mix = weightedPoints(mixWeights);
+    const standalone = weightedPoints(standaloneWeights);
+    $("average-mix").textContent = mix === null ? "—" : format.format(mix / 3);
+    $("average-total").textContent = mix === null || standalone === null
+      ? "—" : format.format((mix + standalone) / 12);
+  });
+  averageForm.addEventListener("submit", event => event.preventDefault());
+  averageForm.addEventListener("reset", () => {
+    $("average-mix").textContent = "—";
+    $("average-total").textContent = "—";
+  });
+}
 function render() {
   const data=items.filter(x=>!$("course").value||x.curso===$("course").value);$("grades").replaceChildren();
   if(!data.length){const p=document.createElement("p");p.className="empty";p.textContent="Todavía no hay resultados publicados para esta selección.";$("grades").append(p);return}
