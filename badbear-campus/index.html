@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BADBEAR.CAMPUS | Portal del estudiante</title><meta name="description" content="Portal del estudiante de BADBEAR.CAMPUS. Consulta privada de resultados académicos."><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src &#39;self&#39; https://badbear-campus-api.wajomea-group.workers.dev; base-uri 'none'; form-action 'none'; object-src 'none'"><link rel="icon" href="../dermatologia/badbear_logo.png"><link rel="stylesheet" href="campus.css?v=20261011-colornotas1"><link rel="stylesheet" href="student-portal.css?v=20261121-contraste1"><link rel="stylesheet" href="campus-vivid.css?v=20261012-vivo1"><script type="module" src="student.js?v=20261130-promedio"></script>  <link rel="stylesheet" href="../assets/css/clean-navigation.css?v=20261011-clean-navigation2">
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BADBEAR.CAMPUS | Portal del estudiante</title><meta name="description" content="Portal del estudiante de BADBEAR.CAMPUS. Consulta privada de resultados académicos."><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src &#39;self&#39; https://badbear-campus-api.wajomea-group.workers.dev; base-uri 'none'; form-action 'none'; object-src 'none'"><link rel="icon" href="../dermatologia/badbear_logo.png"><link rel="stylesheet" href="campus.css?v=20261011-colornotas1"><link rel="stylesheet" href="student-portal.css?v=20261130-tabla-promedio"><link rel="stylesheet" href="campus-vivid.css?v=20261012-vivo1"><script type="module" src="student.js?v=20261130-tabla-promedio"></script>  <link rel="stylesheet" href="../assets/css/clean-navigation.css?v=20261011-clean-navigation2">
 </head>
 <body class="student-portal">
 <header class="portal-header"><a class="brand" href="index.html" aria-label="BADBEAR.CAMPUS, inicio"><img src="../dermatologia/badbear_logo.png" width="48" height="48" alt=""><span class="brand-wordmark">BADBEAR.<strong>CAMPUS</strong><small>PORTAL ACADÉMICO</small></span></a><details class="campus-menu" id="campus-menu"><summary>Menú del Campus</summary><nav aria-label="Navegación del Campus"><a href="#portal">Inicio</a><a href="#portal" data-campus-section="med">BADBEAR.MED</a><a href="#portal" data-campus-section="calificaciones">Calificaciones</a><a href="#portal" data-campus-section="biblioteca">Biblioteca</a><a href="#portal" data-campus-section="proyectos">Más proyectos</a><a href="#portal" data-campus-section="perfil">Perfil</a><a class="group-link" href="../index.html">WAJOMEA.GROUP</a><a href="../administracion/index.html">Administración</a><button type="button" id="campus-menu-logout" hidden>Cerrar sesión</button></nav></details></header>
@@ -86,21 +86,75 @@
   <button type="button" id="request-grades">Solicitar ver mis calificaciones</button>
   <details class="panel" id="average-calculator">
     <summary><strong>Calcular promedio · Cirugía I</strong></summary>
-    <p>Ingresa una nota de 0 a 20 por componente. Puedes probar distintos escenarios. El promedio estimado se calcula con 12 créditos y tus notas oficiales permanecen intactas.</p>
+    <p id="average-help">Escribe las notas de 0 a 20 en la columna editable. El aporte de cada nota se calcula al instante.</p>
     <form id="average-form">
-      <p><label for="promedio-general">Cirugía General · 5,5 créditos</label><input id="promedio-general" name="general" type="number" min="0" max="20" step="any" inputmode="decimal" required></p>
-      <p><label for="promedio-trauma">Traumatología · 3 créditos</label><input id="promedio-trauma" name="trauma" type="number" min="0" max="20" step="any" inputmode="decimal" required></p>
-      <p><label for="promedio-pediatria">Pediatría · 0,5 créditos</label><input id="promedio-pediatria" name="pediatria" type="number" min="0" max="20" step="any" inputmode="decimal" required></p>
-      <fieldset>
-        <legend>MIX · 3 créditos</legend>
-      <p><label for="promedio-tecnicas">Técnicas Quirúrgicas · 1 créditos</label><input id="promedio-tecnicas" name="tecnicas" type="number" min="0" max="20" step="any" inputmode="decimal" required></p>
-      <p><label for="promedio-torax">Tórax y Cardiovascular · 0,5 créditos</label><input id="promedio-torax" name="torax" type="number" min="0" max="20" step="any" inputmode="decimal" required></p>
-      <p><label for="promedio-anestesia">Anestesiología · 0,5 créditos</label><input id="promedio-anestesia" name="anestesia" type="number" min="0" max="20" step="any" inputmode="decimal" required></p>
-      <p><label for="promedio-plastica">Cirugía Plástica · 0,5 créditos</label><input id="promedio-plastica" name="plastica" type="number" min="0" max="20" step="any" inputmode="decimal" required></p>
-      <p><label for="promedio-cabeza">Cabeza y Cuello · 0,5 créditos</label><input id="promedio-cabeza" name="cabeza" type="number" min="0" max="20" step="any" inputmode="decimal" required></p>
-      </fieldset>
+      <div class="average-scroll" role="region" aria-label="Tabla de promedio ponderado" tabindex="0">
+        <table class="average-table" aria-describedby="average-help">
+          <thead><tr><th scope="col">Unidad / Subunidad</th><th scope="col">Créditos</th><th scope="col">Nota</th><th scope="col">Ponderación</th><th scope="col">Aporte</th></tr></thead>
+          <tbody>
+            <tr>
+              <th scope="row"><label for="promedio-general">Cirugía General</label></th>
+              <td>5.5</td>
+              <td><input id="promedio-general" name="general" type="number" min="0" max="20" step="any" inputmode="decimal" required data-credits="5.5"></td>
+              <td>45.83%</td>
+              <td><output for="promedio-general">—</output></td>
+            </tr>
+            <tr>
+              <th scope="row"><label for="promedio-trauma">Traumatología</label></th>
+              <td>3</td>
+              <td><input id="promedio-trauma" name="trauma" type="number" min="0" max="20" step="any" inputmode="decimal" required data-credits="3"></td>
+              <td>25.00%</td>
+              <td><output for="promedio-trauma">—</output></td>
+            </tr>
+            <tr>
+              <th scope="row"><label for="promedio-pediatria">Pediatría</label></th>
+              <td>0.5</td>
+              <td><input id="promedio-pediatria" name="pediatria" type="number" min="0" max="20" step="any" inputmode="decimal" required data-credits="0.5"></td>
+              <td>4.17%</td>
+              <td><output for="promedio-pediatria">—</output></td>
+            </tr>
+            <tr class="average-group"><th scope="row" colspan="5">MIX · 3 créditos</th></tr>
+            <tr>
+              <th scope="row"><label for="promedio-tecnicas">Técnicas Quirúrgicas</label></th>
+              <td>1</td>
+              <td><input id="promedio-tecnicas" name="tecnicas" type="number" min="0" max="20" step="any" inputmode="decimal" required data-credits="1" data-mix></td>
+              <td>8.33%</td>
+              <td><output for="promedio-tecnicas">—</output></td>
+            </tr>
+            <tr>
+              <th scope="row"><label for="promedio-torax">Tórax y Cardiovascular</label></th>
+              <td>0.5</td>
+              <td><input id="promedio-torax" name="torax" type="number" min="0" max="20" step="any" inputmode="decimal" required data-credits="0.5" data-mix></td>
+              <td>4.17%</td>
+              <td><output for="promedio-torax">—</output></td>
+            </tr>
+            <tr>
+              <th scope="row"><label for="promedio-anestesia">Anestesiología</label></th>
+              <td>0.5</td>
+              <td><input id="promedio-anestesia" name="anestesia" type="number" min="0" max="20" step="any" inputmode="decimal" required data-credits="0.5" data-mix></td>
+              <td>4.17%</td>
+              <td><output for="promedio-anestesia">—</output></td>
+            </tr>
+            <tr>
+              <th scope="row"><label for="promedio-plastica">Cirugía Plástica</label></th>
+              <td>0.5</td>
+              <td><input id="promedio-plastica" name="plastica" type="number" min="0" max="20" step="any" inputmode="decimal" required data-credits="0.5" data-mix></td>
+              <td>4.17%</td>
+              <td><output for="promedio-plastica">—</output></td>
+            </tr>
+            <tr>
+              <th scope="row"><label for="promedio-cabeza">Cabeza y Cuello</label></th>
+              <td>0.5</td>
+              <td><input id="promedio-cabeza" name="cabeza" type="number" min="0" max="20" step="any" inputmode="decimal" required data-credits="0.5" data-mix></td>
+              <td>4.17%</td>
+              <td><output for="promedio-cabeza">—</output></td>
+            </tr>
+          </tbody>
+          <tfoot><tr><th scope="row">Promedio estimado de Cirugía I</th><td>12</td><td></td><td>100 %</td><td><output id="average-total" aria-live="polite">—</output></td></tr></tfoot>
+        </table>
+      </div>
+      <p id="average-status" role="status">Completa las ocho notas para ver el promedio final.</p>
       <p><strong>Promedio de MIX</strong> <output id="average-mix" aria-live="polite">—</output></p>
-      <p><strong>Promedio estimado de Cirugía I</strong> <output id="average-total" aria-live="polite">—</output></p>
       <button type="reset" class="secondary">Borrar notas ingresadas</button>
     </form>
   </details>
