@@ -4,6 +4,8 @@ on:
     branches:
       - campus/validacion-sesion-proyectos
     paths:
+      - index.html
+      - assets/css/wajomea-cinematic.css
       - .github/workflows/prepare-campus-production.yml
       - badbear-campus/gateway/**
       - badbear-campus/clases-en-vivo.*
