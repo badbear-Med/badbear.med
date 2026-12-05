@@ -80,6 +80,26 @@
         <small class="search-help">100% = sólido. Reduce la opacidad para explorar estructuras internas y relaciones anatómicas.</small>
       </section>
 
+      <section class="control-group" id="atlas-cut">
+        <h2>Corte del modelo</h2>
+        <label for="cut-plane">Plano</label>
+        <select id="cut-plane">
+          <option value="">Sin corte</option>
+          <option value="x">Sagital</option>
+          <option value="y">Transversal</option>
+          <option value="z">Coronal</option>
+        </select>
+        <label for="cut-depth">Posición del corte</label>
+        <input type="range" id="cut-depth" min="0" max="100" value="50" disabled>
+        <button type="button" id="cut-invert" class="wide-button" aria-pressed="false" disabled>Invertir lado visible</button>
+        <p class="search-help">El corte revela las superficies que existen en la malla.</p>
+      </section>
+      <section class="control-group" id="heart-parts" hidden>
+        <h2>Partes del corazón</h2>
+        <label for="heart-part">Seleccionar estructura</label>
+        <select id="heart-part"><option value="">Elige una parte</option></select>
+        <p class="search-help">Las válvulas, las cuerdas tendinosas y los músculos papilares no están disponibles como piezas independientes en este modelo.</p>
+      </section>
       <section class="control-group" id="atlas-views">
         <h2>Vista</h2>
         <div class="view-grid">
@@ -101,7 +121,7 @@
       <canvas id="anatomyCanvas"></canvas>
       <div class="atlas-view-toolbar" aria-label="Controles rápidos del visor">
         <a id="atlas-back" href="./">Catálogo</a>
-        <a href="#atlas-views" id="atlas-tools">Vistas y capas</a>
+        <a href="#atlas-views" id="atlas-tools">Cortes y vistas</a>
         <button type="button" id="atlas-center">Centrar</button>
         <button type="button" id="atlas-focus" aria-pressed="false">Ampliar visor</button>
       </div>
@@ -166,6 +186,6 @@
     }
   }
   </script>
-  <script type="module" src="atlas-navegacion.js?v=20261205-superficie"></script>
+  <script type="module" src="atlas-navegacion.js?v=20261205-cortes"></script>
 </body>
 </html>

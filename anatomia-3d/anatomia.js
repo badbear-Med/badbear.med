@@ -160,6 +160,66 @@ let selectedLabelLocalPoint = null;
 let currentGenericSpec = null;
 let currentGenericFilterTerms = [];
 
+const cutAxis = document.getElementById("cut-plane");
+const cutDepth = document.getElementById("cut-depth");
+const cutInvert = document.getElementById("cut-invert");
+const cutPlane = new THREE.Plane();
+const heartPanel = document.getElementById("heart-parts");
+const heartSelect = document.getElementById("heart-part");
+let heartParts = [];
+
+const heartNames = {
+  "right-atrium": "Aurícula derecha", "left-atrium": "Aurícula izquierda",
+  "ventricular-wall": "Pared ventricular", "right-ventricle": "Ventrículo derecho",
+  "left-ventricle": "Ventrículo izquierdo", "ascending-aorta": "Aorta ascendente",
+  "aortic-arch": "Arco aórtico", "pulmonary-trunk": "Tronco pulmonar",
+  "superior-vena-cava": "Vena cava superior", "left-coronary": "Arteria coronaria izquierda",
+  "right-coronary": "Arteria coronaria derecha",
+};
+
+function applyCut() {
+  const axis = cutAxis.value;
+  cutDepth.disabled = !axis;
+  cutInvert.disabled = !axis;
+  renderer.clippingPlanes = [];
+  if (!axis) return;
+  const bounds = new THREE.Box3();
+  visibleRecords().forEach(record => bounds.expandByObject(record.mesh));
+  if (bounds.isEmpty()) return;
+  const position = THREE.MathUtils.lerp(bounds.min[axis], bounds.max[axis], Number(cutDepth.value) / 100);
+  const sign = cutInvert.getAttribute("aria-pressed") === "true" ? -1 : 1;
+  cutPlane.normal.set(0, 0, 0);
+  cutPlane.normal[axis] = sign;
+  cutPlane.constant = -sign * position;
+  renderer.clippingPlanes = [cutPlane];
+}
+
+cutAxis.addEventListener("change", applyCut);
+cutDepth.addEventListener("input", applyCut);
+cutInvert.addEventListener("click", () => {
+  cutInvert.setAttribute("aria-pressed", String(cutInvert.getAttribute("aria-pressed") !== "true"));
+  applyCut();
+});
+
+function updateHeartParts() {
+  const isHeart = activeDataset === "generic" && currentGenericSpec?.id === "heart-detailed";
+  heartPanel.hidden = !isHeart;
+  heartParts = isHeart ? visibleRecords().filter(record => Object.hasOwn(heartNames, record.rawName)) : [];
+  heartSelect.replaceChildren(new Option("Elige una parte", ""));
+  heartParts.forEach((record, index) => heartSelect.add(new Option(record.name, String(index))));
+}
+
+heartSelect.addEventListener("change", () => {
+  if (!heartSelect.value) return;
+  const part = heartParts[Number(heartSelect.value)];
+  if (part) {
+    cutAxis.value = "";
+    applyCut();
+    selectMesh(part.mesh);
+    focusMesh(part.mesh);
+  }
+});
+
 const raycaster = new THREE.Raycaster();
 const pointer = new THREE.Vector2();
 
@@ -314,6 +374,11 @@ function updateBodyControls() {
 
 function setActiveDataset(type) {
   activeDataset = type;
+  cutAxis.value = "";
+  cutDepth.value = "50";
+  cutInvert.setAttribute("aria-pressed", "false");
+  applyCut();
+  heartPanel.hidden = true;
   bodyRegionRecords = null;
 
   if (datasets.body.root) datasets.body.root.visible = type === "body";
@@ -911,11 +976,11 @@ function buildGenericRecords(root, spec) {
       /^primitive[-_ ]*\d*$/i.test(rawText);
 
     const name =
-      spec.composeParts && inherited.badbearPartLabel
+      (spec.id === "heart-detailed" ? heartNames[rawText] : null) || (spec.composeParts && inherited.badbearPartLabel
         ? fallbackName
         : looksGeneric
           ? fallbackName
-          : cleanGenericName(rawText, fallbackName);
+          : cleanGenericName(rawText, fallbackName));
 
     if (Array.isArray(object.material)) {
       object.material = object.material.map((material) => material?.clone?.() || material);
@@ -1047,6 +1112,8 @@ function applyGenericFilter(terms = []) {
 
   isolatedMesh = null;
   resetSelectionPanel();
+  updateHeartParts();
+  applyCut();
 }
 
 function disposeGenericDataset() {
@@ -1925,7 +1992,7 @@ renderer.domElement.addEventListener("pointerup", (event) => {
 
   const hit = hits.find((candidate) => {
     const record = recordForObject(candidate.object);
-    return record && record.pickable !== false;
+    return record && record.pickable !== false && renderer.clippingPlanes.every(plane => plane.distanceToPoint(candidate.point) >= 0);
   });
 
   if (hit) selectMesh(hit.object, hit.point);

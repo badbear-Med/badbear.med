@@ -29,6 +29,7 @@ if (params.has("sistema") || params.has("organo")) {
   document.getElementById("atlas-back").href = back.href;
   document.getElementById("atlas-center").addEventListener("click", () => document.getElementById("resetView").click());
   const focus = document.getElementById("atlas-focus");
+  document.getElementById("atlas-tools").href = "#atlas-cut";
   document.getElementById("atlas-tools").addEventListener("click", () => {
     if (viewer.classList.contains("atlas-focus")) focus.click();
   });
@@ -37,7 +38,7 @@ if (params.has("sistema") || params.has("organo")) {
     focus.setAttribute("aria-pressed", String(active));
     focus.textContent = active ? "Mostrar paneles" : "Ampliar visor";
   });
-  import("./anatomia.js?v=20261205-superficie").catch(() => {
+  import("./anatomia.js?v=20261205-cortes").catch(() => {
     document.getElementById("loadingText").textContent = "El visor no pudo iniciarse. Vuelve al catálogo e inténtalo de nuevo.";
   });
 } else {
