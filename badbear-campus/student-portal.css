@@ -483,3 +483,18 @@
   z-index: -1;
 }
 #average-calculator .average-table, #average-calculator tbody tr:not(.average-group) > * { background: transparent; }
+
+.student-portal .campus-spotlight { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.student-portal .campus-grade-card { padding: clamp(1rem, 2vw, 1.5rem); border: 1px solid #bed3e5; border-radius: 1rem; background: #f0f7ff; color: #102945; }
+.student-portal .campus-grade-card a { color: #145986; font-weight: 750; }
+.average-mobile-summary { display: none; }
+@media (max-width: 900px) {
+  .student-portal .campus-spotlight { grid-template-columns: minmax(0, 1fr); }
+  #average-calculator .average-table tr > th:first-child:not([colspan]) { position: sticky; left: 0; z-index: 1; max-width: 8rem; }
+  #average-calculator .average-table tbody tr:not(.average-group) > th:first-child { background: #f3f8fd; }
+  #average-calculator .average-table tfoot th:first-child { background: #e1eefc; }
+  .average-mobile-summary { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .5rem; padding: .75rem; background: #fff0a6; color: #332400; border-radius: .5rem; }
+}
+
+.campus-access-links { display: flex; flex-wrap: wrap; gap: .75rem 1rem; }
+.campus-access-links a, .access-guide [data-email-access] { color: #145986; font-weight: 700; }

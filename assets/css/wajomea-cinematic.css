@@ -258,3 +258,19 @@
   .wg-video-stage .wg-entry-grid{grid-template-columns:1fr;gap:16px}
   .wg-entry-card .wg-entry-description{font-size:14px;margin:10px 0 15px}
 }
+
+.wg-hero.wg-cinematic { background: #eef6fb; color: #102945; min-height: 0; padding-block: clamp(2rem, 5vw, 5rem); }
+.wg-hero.wg-cinematic .wg-hero-inner { width: min(100%, 1280px); margin-inline: auto; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(1.5rem, 5vw, 4rem); align-items: center; text-align: left; }
+.wg-hero.wg-cinematic .wg-hero-copy { margin: 0; color: #102945; text-align: left; }
+.wg-hero.wg-cinematic .wg-title-lockup { justify-content: flex-start; }
+.wg-hero.wg-cinematic .wg-title-lockup h1, .wg-hero.wg-cinematic .wg-title-lockup h1 span { color: #102945; text-shadow: none; font-size: clamp(1.25rem, 3vw, 2.5rem); letter-spacing: 0; }
+.wg-hero.wg-cinematic .wg-floating-logo { width: 3rem; height: 3rem; animation: none; }
+.wg-hero.wg-cinematic .wg-hero-copy .wg-hero-title { font-size: clamp(2rem, 4.5vw, 4rem); line-height: 1.05; font-weight: 850; color: #102945; }
+.wg-hero.wg-cinematic .wg-hero-description { color: #314b64; }
+.wg-hero.wg-cinematic .wg-eyebrow, .wg-hero.wg-cinematic .wg-motion { display: none; }
+.wg-hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .85rem; margin-top: 1.2rem; }
+.wg-hero-actions a { color: #184d79; font-weight: 750; }
+.wg-hero-actions .wg-campus-primary { padding: .8rem 1rem; background: #145986; border-radius: .6rem; color: #fff; text-decoration: none; }
+.wg-hero-video { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: contain; border-radius: 1rem; background: #102945; }
+.wg-video-stage { min-height: 0; padding-block: 1.5rem; }
+@media (max-width: 760px) { .wg-hero.wg-cinematic .wg-hero-inner { grid-template-columns: minmax(0, 1fr); } }

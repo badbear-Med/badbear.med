@@ -40,7 +40,9 @@ if (averageForm) {
       }
     }
     $("average-mix").textContent = mixFilled === mixFields.length ? format.format(mixPoints / mixCredits) : "—";
-    $("average-total").textContent = filled === fields.length ? format.format(totalPoints / totalCredits) : "—";
+    const total = filled === fields.length ? format.format(totalPoints / totalCredits) : "—";
+    $("average-total").textContent = total;
+    $("average-mobile-total").textContent = total;
     $("average-status").textContent = `${filled} de ${fields.length} notas válidas · escala de 0 a 20.`;
   }
 
@@ -100,7 +102,7 @@ $("email-confirm").addEventListener("submit",event=>{event.preventDefault();busy
   if(!emailToken)throw Error("Solicita un nuevo enlace por correo.");if($("email-password").value!==$("email-repeat").value)throw Error("Las contraseñas no coinciden.");
   const data=await post("/api/correo/confirmar","",{token:emailToken,password:$("email-password").value});clearEmailLink();$("codigo").value=data.codigo;$("password").focus();message(data.mensaje,"success");
 })});
-$("email-cancel").addEventListener("click",()=>{clearEmailLink();message("Puedes solicitar otro enlace desde «Activa o recupera tu cuenta por correo».")});
+$("email-cancel").addEventListener("click",()=>{clearEmailLink();message("Puedes solicitar otro enlace desde «Activación y recuperación por correo».")});
 $("logout").addEventListener("click",()=>busy(async()=>{try{await post("/api/logout",token,{})}finally{try{await synchronizeGateway("DELETE")}finally{clear();message("Sesión cerrada.")}}}));
 $("refresh").addEventListener("click",()=>busy(requestGrades));$("course").addEventListener("change",render);
 function selectCampusSection(section){
@@ -135,3 +137,9 @@ campusMenu.addEventListener("keydown", event => {
 });
 if(token&&!emailToken){load().catch(()=>{message("Vuelve a iniciar sesión para continuar.","error")})}
 availability();
+
+document.querySelectorAll("[data-email-access]").forEach(link => link.addEventListener("click", event => {
+  event.preventDefault();
+  $("email-details").open = true;
+  $("email-code").focus();
+}));
