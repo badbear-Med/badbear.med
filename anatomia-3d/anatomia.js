@@ -1840,7 +1840,7 @@ function initialiseCatalog() {
 
 document.querySelectorAll("[data-layer]").forEach((button) => {
   button.addEventListener("click", () => {
-    setActiveDataset("body");
+    if (activeDataset !== "body") setActiveDataset("body");
     setLayer(button.dataset.layer);
     fitVisibleRecords();
   });

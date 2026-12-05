@@ -278,3 +278,30 @@ footer a{color:#63dcff}
 @media (min-width: 1101px) {
   .anatomy-app { grid-template-columns: minmax(225px, 270px) minmax(0, 1fr) minmax(200px, 245px); }
 }
+
+[hidden] { display: none !important; }
+.atlas-library { max-width: 1260px; margin: auto; padding: clamp(1rem, 4vw, 3rem); }
+.atlas-library-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1rem; }
+.atlas-library-head p { color: var(--muted); }
+.atlas-library-head label { display: grid; gap: .45rem; min-width: min(100%, 16rem); }
+.atlas-library-head input { min-height: 44px; padding: .6rem .8rem; border: 1px solid var(--line); border-radius: .55rem; background: var(--panel); color: var(--text); }
+.atlas-regions { display: flex; gap: .55rem; overflow-x: auto; padding: 1.25rem 0; }
+.atlas-regions button, .atlas-view-toolbar > * { padding: .65rem .8rem; min-height: 44px; border: 1px solid var(--line); border-radius: .6rem; background: var(--panel); color: var(--text); white-space: nowrap; cursor: pointer; }
+.atlas-regions button[aria-pressed="true"], .atlas-view-toolbar button[aria-pressed="true"] { border-color: var(--cyan); color: var(--cyan); }
+.atlas-collection { margin-block: 1.35rem 2.25rem; }
+.atlas-collection h2 { font-size: 1.25rem; }
+.atlas-model-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(10rem, 100%), 1fr)); gap: .75rem; }
+.atlas-model-card { display: flex; flex-direction: column; justify-content: space-between; gap: .75rem; min-height: 6rem; padding: 1rem; border: 1px solid var(--line); border-block-start: 2px solid #5088ff; border-radius: .75rem; background: var(--panel); color: var(--text); text-decoration: none; }
+.atlas-model-card span { color: var(--cyan); font-size: .85rem; }
+.atlas-model-card:hover, .atlas-model-card:focus-visible { background: var(--panel2); }
+.atlas-view-toolbar { position: absolute; z-index: 7; inset: auto .75rem 3rem; display: flex; flex-wrap: wrap; justify-content: center; gap: .4rem; }
+.atlas-view-toolbar a { text-decoration: none; }
+.anatomy-app.atlas-focus { display: block; height: auto; min-height: 0; }
+.atlas-focus .panel { display: none; }
+.atlas-focus .viewer-shell { height: calc(100svh - 72px); min-height: 0; }
+@media (max-width: 760px) {
+  .topbar { padding-inline: .75rem; }
+  .topbar nav { gap: .6rem; }
+  .topbar nav a:first-child { display: none; }
+  .anatomy-app .viewer-shell { order: 0; height: calc(100svh - 72px); min-height: 18rem; }
+}

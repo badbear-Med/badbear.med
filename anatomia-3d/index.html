@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Anatomía 3D | BADBEAR.MED</title>
   <meta name="description" content="Atlas anatómico 3D interactivo de BADBEAR.MED para explorar huesos y músculos por estructura.">
-  <link rel="stylesheet" href="anatomia.css?v=20261205-mano">
+  <link rel="stylesheet" href="anatomia.css?v=20261205-atlas">
 </head>
 <body>
   <header class="topbar">
@@ -20,7 +20,17 @@
     </nav>
   </header>
 
-  <main class="anatomy-app">
+  <section class="atlas-library" id="atlas-library" aria-labelledby="atlas-title" hidden>
+    <header class="atlas-library-head">
+      <div><h1 id="atlas-title">Atlas de Anatomía 3D</h1><p>Explora por región o busca un modelo del atlas.</p></div>
+      <label for="atlas-search">Buscar modelo<input id="atlas-search" type="search" placeholder="Ej. cráneo, corazón, mano"></label>
+    </header>
+    <nav class="atlas-regions" id="atlas-regions" aria-label="Regiones anatómicas"></nav>
+    <div id="atlas-models"></div>
+    <p id="atlas-empty" hidden>No hay modelos disponibles para esta búsqueda.</p>
+    <noscript>Activa JavaScript para explorar el atlas.</noscript>
+  </section>
+  <main class="anatomy-app" id="atlas-viewer" hidden>
     <aside class="panel panel-left">
       <div class="eyebrow">CIENCIAS BÁSICAS · ATLAS INTERACTIVO</div>
       <h1>Anatomía <span>3D</span></h1>
@@ -70,7 +80,7 @@
         <small class="search-help">100% = sólido. Reduce la opacidad para explorar estructuras internas y relaciones anatómicas.</small>
       </section>
 
-      <section class="control-group">
+      <section class="control-group" id="atlas-views">
         <h2>Vista</h2>
         <div class="view-grid">
           <button type="button" data-view="front">Anterior</button>
@@ -89,6 +99,12 @@
 
     <section class="viewer-shell" aria-label="Visor anatómico 3D">
       <canvas id="anatomyCanvas"></canvas>
+      <div class="atlas-view-toolbar" aria-label="Controles rápidos del visor">
+        <a id="atlas-back" href="./">Catálogo</a>
+        <a href="#atlas-views" id="atlas-tools">Vistas y capas</a>
+        <button type="button" id="atlas-center">Centrar</button>
+        <button type="button" id="atlas-focus" aria-pressed="false">Ampliar visor</button>
+      </div>
       <div id="structureLabel" class="structure-label" aria-hidden="true">
         <span class="structure-label__pin" aria-hidden="true"></span>
         <span class="structure-label__card">
@@ -150,6 +166,6 @@
     }
   }
   </script>
-  <script type="module" src="anatomia.js?v=20261205-mano"></script>
+  <script type="module" src="atlas-navegacion.js?v=20261205"></script>
 </body>
 </html>
