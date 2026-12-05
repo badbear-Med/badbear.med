@@ -4,6 +4,7 @@ on:
     branches:
       - campus/validacion-sesion-proyectos
     paths:
+      - anatomia-3d/**
       - badbear-med.html
       - index.html
       - assets/css/wajomea-cinematic.css

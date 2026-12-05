@@ -150,6 +150,7 @@ const datasets = {
 let records = [];
 let activeDataset = "body";
 let currentLayer = "both";
+let bodyRegionRecords = null;
 let isolatedMesh = null;
 let selectedMesh = null;
 let selectedRecord = null;
@@ -313,6 +314,7 @@ function updateBodyControls() {
 
 function setActiveDataset(type) {
   activeDataset = type;
+  bodyRegionRecords = null;
 
   if (datasets.body.root) datasets.body.root.visible = type === "body";
   if (datasets.brain.root) datasets.brain.root.visible = type === "brain";
@@ -339,13 +341,13 @@ function setActiveDataset(type) {
     renderer.toneMappingExposure = 1.04;
     if (scene.fog) scene.fog.density = 0.02;
   } else {
-    hemiLight.intensity = 2.1;
-    keyLight.intensity = 2.8;
-    fillLight.intensity = 0;
-    rimLight.intensity = 2.0;
-    warmRimLight.intensity = 0;
-    renderer.toneMappingExposure = 1.05;
-    if (scene.fog) scene.fog.density = 0.075;
+    hemiLight.intensity = 1.05;
+    keyLight.intensity = 2.15;
+    fillLight.intensity = 0.55;
+    rimLight.intensity = 0.7;
+    warmRimLight.intensity = 0.2;
+    renderer.toneMappingExposure = 1.0;
+    if (scene.fog) scene.fog.density = 0;
   }
 
   isolatedMesh = null;
@@ -364,7 +366,7 @@ function updateBodyVisibility() {
       (currentLayer === "skeleton" && record.layer === "skeleton") ||
       (currentLayer === "muscles" && record.layer === "muscles");
 
-    record.mesh.visible = isolatedMesh ? record.mesh === isolatedMesh : layerMatch;
+    record.mesh.visible = isolatedMesh ? record.mesh === isolatedMesh : layerMatch && (!bodyRegionRecords || bodyRegionRecords.has(record));
 
     setMaterialOpacity(
       record.mesh,
@@ -384,34 +386,36 @@ function setLayer(layer) {
   updateBodyVisibility();
 }
 
-function applyBodyRegionFilter(terms = [], layer = "both") {
+function applyBodyRegionFilter(terms = [], layer = "both", side = "") {
   setActiveDataset("body");
-  currentLayer = layer || "both";
-  isolatedMesh = null;
-
-  const normalizedTerms = (terms || []).map((term) => String(term).toLowerCase());
-
-  datasets.body.records.forEach((record) => {
-    const layerMatch =
-      currentLayer === "both" ||
-      (currentLayer === "skeleton" && record.layer === "skeleton") ||
-      (currentLayer === "muscles" && record.layer === "muscles");
-
-    const haystack = [
-      record.name,
-      record.meta?.name,
-      record.meta?.region,
-      record.meta?.fma
-    ].filter(Boolean).join(" ").toLowerCase();
-
-    const termMatch = !normalizedTerms.length || normalizedTerms.some((term) => haystack.includes(term));
-    record.mesh.visible = layerMatch && termMatch;
-  });
-
-  const matched = datasets.body.records.filter((record) => record.mesh.visible);
-  if (!matched.length) updateBodyVisibility();
-
+  const normalizedTerms = terms.map(term => String(term).toLowerCase());
+  bodyRegionRecords = new Set(datasets.body.records.filter(record => {
+    if (side && record.side.toLowerCase() !== side) return false;
+    const haystack = [record.name, record.meta?.region, record.meta?.fma].filter(Boolean).join(" ").toLowerCase();
+    return normalizedTerms.some(term => haystack.includes(term));
+  }));
+  setLayer(layer);
   fitVisibleRecords();
+}
+
+function wristLabel(record) {
+  if (!activeOrganId.startsWith("mano-") || activeDataset !== "body") return record.name;
+  const carpalNames = {
+    scaphoid: "Escafoides", lunate: "Semilunar", pisiform: "Pisiforme",
+    trapezium: "Trapecio", trapezoid: "Trapezoide", capitate: "Hueso grande", hamate: "Ganchoso",
+  };
+  const carpal = carpalNames[record.name.toLowerCase().replace(/^(left|right) /, "")];
+  if (carpal) return carpal;
+  if (/flexor retinaculum/i.test(record.name)) return "Retináculo flexor";
+  const metacarpal = record.name.match(/(first|second|third|fourth|fifth) metacarpal/i);
+  if (metacarpal) return "Metacarpiano " + ({first:"I", second:"II", third:"III", fourth:"IV", fifth:"V"})[metacarpal[1].toLowerCase()];
+  const finger = record.name.match(/(proximal|middle|distal) phalanx of (?:left|right) (index finger|middle finger|ring finger|little finger|thumb)/i);
+  if (finger) {
+    const segment = {proximal:"proximal", middle:"media", distal:"distal"}[finger[1].toLowerCase()];
+    const digit = {"index finger":"índice", "middle finger":"dedo medio", "ring finger":"anular", "little finger":"meñique", thumb:"pulgar"}[finger[2].toLowerCase()];
+    return `Falange ${segment} del ${digit}`;
+  }
+  return record.name;
 }
 
 function brainFilterForOrgan(organId) {
@@ -609,7 +613,7 @@ function setStructureLabelAnchor(mesh, worldPoint = null) {
 
   selectedLabelLocalPoint = mesh.worldToLocal(point.clone());
 
-  if (structureLabelName) structureLabelName.textContent = selectedRecord?.name || "Estructura anatómica";
+  if (structureLabelName) structureLabelName.textContent = selectedRecord ? wristLabel(selectedRecord) : "Estructura anatómica";
   if (structureLabelMeta) structureLabelMeta.textContent = labelMetaForRecord(selectedRecord);
 
   structureLabel.classList.add("visible");
@@ -625,7 +629,9 @@ function updateStructureLabelPosition() {
 
   const width = canvas.clientWidth;
   const height = canvas.clientHeight;
-  if (!width || !height) return;
+  if (!width || !height || (width === lastWidth && height === lastHeight)) return;
+  lastWidth = width;
+  lastHeight = height;
 
   const x = (projected.x * 0.5 + 0.5) * width;
   const y = (-projected.y * 0.5 + 0.5) * height;
@@ -723,7 +729,7 @@ function selectMesh(mesh, worldPoint = null) {
   emptySelection.hidden = true;
   selectionCard.hidden = false;
 
-  document.getElementById("structureName").textContent = record.name;
+  document.getElementById("structureName").textContent = wristLabel(record);
 
   const originalName = document.getElementById("structureOriginalName");
   const labelTissue = document.getElementById("detailLabelTissue");
@@ -791,7 +797,7 @@ function renderSearch() {
   }
 
   const matches = records
-    .filter((record) => record.name.toLowerCase().includes(query))
+    .filter(record => (!bodyRegionRecords || bodyRegionRecords.has(record)) && [record.name, wristLabel(record)].some(name => name.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").includes(query.normalize("NFD").replace(/\p{M}/gu, ""))))
     .sort((a, b) => a.name.localeCompare(b.name))
     .slice(0, 32);
 
@@ -807,7 +813,7 @@ function renderSearch() {
     matches.forEach((record) => {
       const item = document.createElement("button");
       item.type = "button";
-      item.textContent = record.name;
+      item.textContent = wristLabel(record);
 
       item.addEventListener("click", () => {
         isolatedMesh = null;
@@ -1705,8 +1711,8 @@ function selectCatalogOrgan(system, organ, button) {
   updateAnatomyRoute(system.id, activeOrganId);
 
   if (system.id === "osteomuscular" && organ?.bodyTerms?.length) {
-    applyBodyRegionFilter(organ.bodyTerms, organ.layer || "both");
-    showSystemNotice("");
+    applyBodyRegionFilter(organ.bodyTerms, organ.layer || "both", organ.side || "");
+    showSystemNotice(organ.notice || "");
     return;
   }
 
@@ -1932,6 +1938,8 @@ window.addEventListener("popstate", () => {
   renderCatalog(requestedSystem, requestedOrgan);
 });
 
+let lastWidth = 0;
+let lastHeight = 0;
 function resize() {
   const width = canvas.clientWidth;
   const height = canvas.clientHeight;
