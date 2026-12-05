@@ -305,3 +305,15 @@ footer a{color:#63dcff}
   .topbar nav a:first-child { display: none; }
   .anatomy-app .viewer-shell { order: 0; height: calc(100svh - 72px); min-height: 18rem; }
 }
+
+#atlas-cut select, #heart-parts select {
+  width: 100%;
+  min-height: 2.6rem;
+  margin: .3rem 0 .85rem;
+  padding: .45rem .65rem;
+  border: 1px solid var(--line);
+  border-radius: .45rem;
+  color: var(--text);
+  background: var(--panel2);
+  font-size: .9rem;
+}

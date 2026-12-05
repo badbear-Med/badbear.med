@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Anatomía 3D | BADBEAR.MED</title>
   <meta name="description" content="Atlas anatómico 3D interactivo de BADBEAR.MED para explorar huesos y músculos por estructura.">
-  <link rel="stylesheet" href="anatomia.css?v=20261205-atlas">
+  <link rel="stylesheet" href="anatomia.css?v=20261205-capascardiacas">
 </head>
 <body>
   <header class="topbar">
@@ -96,6 +96,12 @@
       </section>
       <section class="control-group" id="heart-parts" hidden>
         <h2>Partes del corazón</h2>
+        <label for="heart-layer">Vista cardíaca</label>
+        <select id="heart-layer">
+          <option value="">Según la ficha</option>
+          <option value="wall">Pared y vasos</option>
+          <option value="cavities">Cavidades aisladas</option>
+        </select>
         <label for="heart-part">Seleccionar estructura</label>
         <select id="heart-part"><option value="">Elige una parte</option></select>
         <p class="search-help">Las válvulas, las cuerdas tendinosas y los músculos papilares no están disponibles como piezas independientes en este modelo.</p>
@@ -186,6 +192,6 @@
     }
   }
   </script>
-  <script type="module" src="atlas-navegacion.js?v=20261205-cortes"></script>
+  <script type="module" src="atlas-navegacion.js?v=20261205-capascardiacas"></script>
 </body>
 </html>

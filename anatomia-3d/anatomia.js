@@ -165,6 +165,7 @@ const cutDepth = document.getElementById("cut-depth");
 const cutInvert = document.getElementById("cut-invert");
 const cutPlane = new THREE.Plane();
 const heartPanel = document.getElementById("heart-parts");
+const heartLayer = document.getElementById("heart-layer");
 const heartSelect = document.getElementById("heart-part");
 let heartParts = [];
 
@@ -208,6 +209,11 @@ function updateHeartParts() {
   heartSelect.replaceChildren(new Option("Elige una parte", ""));
   heartParts.forEach((record, index) => heartSelect.add(new Option(record.name, String(index))));
 }
+
+heartLayer.addEventListener("change", () => {
+  applyGenericFilter([]);
+  fitVisibleRecords();
+});
 
 heartSelect.addEventListener("change", () => {
   if (!heartSelect.value) return;
@@ -379,6 +385,7 @@ function setActiveDataset(type) {
   cutInvert.setAttribute("aria-pressed", "false");
   applyCut();
   heartPanel.hidden = true;
+  heartLayer.value = "";
   bodyRegionRecords = null;
 
   if (datasets.body.root) datasets.body.root.visible = type === "body";
@@ -853,7 +860,7 @@ function focusMesh(mesh) {
   const box = new THREE.Box3().setFromObject(mesh);
   const size = box.getSize(new THREE.Vector3());
   const center = box.getCenter(new THREE.Vector3());
-  const distance = Math.max(size.x, size.y, size.z, activeDataset === "brain" ? 0.004 : 0.08) * 3.3;
+  const distance = Math.max(size.x, size.y, size.z, activeDataset === "brain" ? 0.004 : 0.08) * 3.8;
 
   controls.target.copy(center);
   camera.position.set(center.x, center.y + distance * 0.15, center.z + distance);
@@ -1092,9 +1099,13 @@ function applyGenericFilter(terms = []) {
   const normalizedTerms = currentGenericFilterTerms.map((term) => String(term).toLowerCase());
 
   datasets.generic.records.forEach((record) => {
-    const matches =
-      !normalizedTerms.length ||
-      normalizedTerms.some((term) => record.searchText.includes(term));
+    const heart = currentGenericSpec?.id === "heart-detailed";
+    const layer = heartLayer.value || (normalizedTerms.some(term => /atrium|ventricle/.test(term)) ? "cavities" : "wall");
+    const cavity = /^(left|right)-(atrium|ventricle)$/.test(record.rawName);
+    const matchesLayer = !heart || (layer === "cavities" ? cavity : !cavity);
+    const matches = matchesLayer && (
+      !normalizedTerms.length || normalizedTerms.some(term => record.searchText.includes(term))
+    );
 
     record.mesh.visible = matches;
     record.pickable = matches;
@@ -1104,9 +1115,10 @@ function applyGenericFilter(terms = []) {
   const anyVisible = datasets.generic.records.some((record) => record.mesh.visible);
   if (!anyVisible) {
     datasets.generic.records.forEach((record) => {
-      record.mesh.visible = true;
-      record.pickable = true;
-      applyGenericRecordVisual(record);
+      const show = currentGenericSpec?.id !== "heart-detailed" || !normalizedTerms.length;
+      record.mesh.visible = show;
+      record.pickable = show;
+      if (show) applyGenericRecordVisual(record);
     });
   }
 
