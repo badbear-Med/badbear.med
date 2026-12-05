@@ -324,7 +324,15 @@ function setActiveDataset(type) {
   floor.visible = type === "body";
   records = datasets[type].records;
 
-  if (isNeuroDataset(type)) {
+  if (type === "brainBeauty") {
+    hemiLight.intensity = 0.6;
+    keyLight.intensity = 1.85;
+    fillLight.intensity = 0.35;
+    rimLight.intensity = 0.25;
+    warmRimLight.intensity = 0;
+    renderer.toneMappingExposure = 1;
+    if (scene.fog) scene.fog.density = 0;
+  } else if (isNeuroDataset(type)) {
     hemiLight.intensity = 0.78;
     keyLight.intensity = 2.15;
     fillLight.intensity = 0.72;
@@ -1407,23 +1415,15 @@ function buildBeautyBrainRecords(root) {
       ? object.material.map((material) => material.clone())
       : [object.material ? object.material.clone() : new THREE.MeshStandardMaterial()];
 
-    materials.forEach((material) => {
-      if ("roughness" in material) material.roughness = 0.46;
-      if ("metalness" in material) material.metalness = 0;
-      if ("clearcoat" in material) material.clearcoat = 0.18;
-      if ("clearcoatRoughness" in material) material.clearcoatRoughness = 0.55;
-      if (!material.map && material.color) material.color.set("#b8897f");
-      material.transparent = false;
-      material.opacity = 1;
-      material.depthWrite = true;
-      material.needsUpdate = true;
-    });
-
     object.material = Array.isArray(object.material) ? materials : materials[0];
 
     const baseStates = materials.map((material) => ({
       color: material.color?.clone?.() || null,
-      emissive: material.emissive?.clone?.() || null
+      emissive: material.emissive?.clone?.() || null,
+      emissiveIntensity: material.emissiveIntensity,
+      opacity: material.opacity,
+      transparent: material.transparent,
+      depthWrite: material.depthWrite
     }));
 
     result.push({
@@ -1465,14 +1465,15 @@ function applyBeautyRecordVisual(record) {
         material.emissive.lerp(new THREE.Color("#5bc8ff"), 0.20);
         material.emissiveIntensity = 0.55;
       } else {
-        material.emissiveIntensity = 1;
+        material.emissiveIntensity = base.emissiveIntensity;
       }
     }
 
-    material.transparent = opacity < 0.999;
-    material.opacity = opacity;
-    material.depthWrite = opacity >= 0.6;
-    material.needsUpdate = true;
+    const transparent = base.transparent || opacity < 1;
+    if (material.transparent !== transparent) material.needsUpdate = true;
+    material.transparent = transparent;
+    material.opacity = base.opacity * opacity;
+    material.depthWrite = base.depthWrite && opacity >= 0.6;
   });
 }
 

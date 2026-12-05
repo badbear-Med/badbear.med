@@ -37,7 +37,7 @@ if (params.has("sistema") || params.has("organo")) {
     focus.setAttribute("aria-pressed", String(active));
     focus.textContent = active ? "Mostrar paneles" : "Ampliar visor";
   });
-  import("./anatomia.js?v=20261205-atlas").catch(() => {
+  import("./anatomia.js?v=20261205-superficie").catch(() => {
     document.getElementById("loadingText").textContent = "El visor no pudo iniciarse. Vuelve al catálogo e inténtalo de nuevo.";
   });
 } else {
