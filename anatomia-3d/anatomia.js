@@ -150,6 +150,7 @@ const datasets = {
 let records = [];
 let activeDataset = "body";
 let currentLayer = "both";
+let bodyRegionRecords = null;
 let isolatedMesh = null;
 let selectedMesh = null;
 let selectedRecord = null;
@@ -158,6 +159,72 @@ let activeOrganId = "";
 let selectedLabelLocalPoint = null;
 let currentGenericSpec = null;
 let currentGenericFilterTerms = [];
+
+const cutAxis = document.getElementById("cut-plane");
+const cutDepth = document.getElementById("cut-depth");
+const cutInvert = document.getElementById("cut-invert");
+const cutPlane = new THREE.Plane();
+const heartPanel = document.getElementById("heart-parts");
+const heartLayer = document.getElementById("heart-layer");
+const heartSelect = document.getElementById("heart-part");
+let heartParts = [];
+
+const heartNames = {
+  "right-atrium": "Aurícula derecha", "left-atrium": "Aurícula izquierda",
+  "ventricular-wall": "Pared ventricular", "right-ventricle": "Ventrículo derecho",
+  "left-ventricle": "Ventrículo izquierdo", "ascending-aorta": "Aorta ascendente",
+  "aortic-arch": "Arco aórtico", "pulmonary-trunk": "Tronco pulmonar",
+  "superior-vena-cava": "Vena cava superior", "left-coronary": "Arteria coronaria izquierda",
+  "right-coronary": "Arteria coronaria derecha",
+};
+
+function applyCut() {
+  const axis = cutAxis.value;
+  cutDepth.disabled = !axis;
+  cutInvert.disabled = !axis;
+  renderer.clippingPlanes = [];
+  if (!axis) return;
+  const bounds = new THREE.Box3();
+  visibleRecords().forEach(record => bounds.expandByObject(record.mesh));
+  if (bounds.isEmpty()) return;
+  const position = THREE.MathUtils.lerp(bounds.min[axis], bounds.max[axis], Number(cutDepth.value) / 100);
+  const sign = cutInvert.getAttribute("aria-pressed") === "true" ? -1 : 1;
+  cutPlane.normal.set(0, 0, 0);
+  cutPlane.normal[axis] = sign;
+  cutPlane.constant = -sign * position;
+  renderer.clippingPlanes = [cutPlane];
+}
+
+cutAxis.addEventListener("change", applyCut);
+cutDepth.addEventListener("input", applyCut);
+cutInvert.addEventListener("click", () => {
+  cutInvert.setAttribute("aria-pressed", String(cutInvert.getAttribute("aria-pressed") !== "true"));
+  applyCut();
+});
+
+function updateHeartParts() {
+  const isHeart = activeDataset === "generic" && currentGenericSpec?.id === "heart-detailed";
+  heartPanel.hidden = !isHeart;
+  heartParts = isHeart ? visibleRecords().filter(record => Object.hasOwn(heartNames, record.rawName)) : [];
+  heartSelect.replaceChildren(new Option("Elige una parte", ""));
+  heartParts.forEach((record, index) => heartSelect.add(new Option(record.name, String(index))));
+}
+
+heartLayer.addEventListener("change", () => {
+  applyGenericFilter([]);
+  fitVisibleRecords();
+});
+
+heartSelect.addEventListener("change", () => {
+  if (!heartSelect.value) return;
+  const part = heartParts[Number(heartSelect.value)];
+  if (part) {
+    cutAxis.value = "";
+    applyCut();
+    selectMesh(part.mesh);
+    focusMesh(part.mesh);
+  }
+});
 
 const raycaster = new THREE.Raycaster();
 const pointer = new THREE.Vector2();
@@ -313,6 +380,13 @@ function updateBodyControls() {
 
 function setActiveDataset(type) {
   activeDataset = type;
+  cutAxis.value = "";
+  cutDepth.value = "50";
+  cutInvert.setAttribute("aria-pressed", "false");
+  applyCut();
+  heartPanel.hidden = true;
+  heartLayer.value = "";
+  bodyRegionRecords = null;
 
   if (datasets.body.root) datasets.body.root.visible = type === "body";
   if (datasets.brain.root) datasets.brain.root.visible = type === "brain";
@@ -322,7 +396,15 @@ function setActiveDataset(type) {
   floor.visible = type === "body";
   records = datasets[type].records;
 
-  if (isNeuroDataset(type)) {
+  if (type === "brainBeauty") {
+    hemiLight.intensity = 0.6;
+    keyLight.intensity = 1.85;
+    fillLight.intensity = 0.35;
+    rimLight.intensity = 0.25;
+    warmRimLight.intensity = 0;
+    renderer.toneMappingExposure = 1;
+    if (scene.fog) scene.fog.density = 0;
+  } else if (isNeuroDataset(type)) {
     hemiLight.intensity = 0.78;
     keyLight.intensity = 2.15;
     fillLight.intensity = 0.72;
@@ -339,13 +421,13 @@ function setActiveDataset(type) {
     renderer.toneMappingExposure = 1.04;
     if (scene.fog) scene.fog.density = 0.02;
   } else {
-    hemiLight.intensity = 2.1;
-    keyLight.intensity = 2.8;
-    fillLight.intensity = 0;
-    rimLight.intensity = 2.0;
-    warmRimLight.intensity = 0;
-    renderer.toneMappingExposure = 1.05;
-    if (scene.fog) scene.fog.density = 0.075;
+    hemiLight.intensity = 1.05;
+    keyLight.intensity = 2.15;
+    fillLight.intensity = 0.55;
+    rimLight.intensity = 0.7;
+    warmRimLight.intensity = 0.2;
+    renderer.toneMappingExposure = 1.0;
+    if (scene.fog) scene.fog.density = 0;
   }
 
   isolatedMesh = null;
@@ -364,7 +446,7 @@ function updateBodyVisibility() {
       (currentLayer === "skeleton" && record.layer === "skeleton") ||
       (currentLayer === "muscles" && record.layer === "muscles");
 
-    record.mesh.visible = isolatedMesh ? record.mesh === isolatedMesh : layerMatch;
+    record.mesh.visible = isolatedMesh ? record.mesh === isolatedMesh : layerMatch && (!bodyRegionRecords || bodyRegionRecords.has(record));
 
     setMaterialOpacity(
       record.mesh,
@@ -384,34 +466,36 @@ function setLayer(layer) {
   updateBodyVisibility();
 }
 
-function applyBodyRegionFilter(terms = [], layer = "both") {
+function applyBodyRegionFilter(terms = [], layer = "both", side = "") {
   setActiveDataset("body");
-  currentLayer = layer || "both";
-  isolatedMesh = null;
-
-  const normalizedTerms = (terms || []).map((term) => String(term).toLowerCase());
-
-  datasets.body.records.forEach((record) => {
-    const layerMatch =
-      currentLayer === "both" ||
-      (currentLayer === "skeleton" && record.layer === "skeleton") ||
-      (currentLayer === "muscles" && record.layer === "muscles");
-
-    const haystack = [
-      record.name,
-      record.meta?.name,
-      record.meta?.region,
-      record.meta?.fma
-    ].filter(Boolean).join(" ").toLowerCase();
-
-    const termMatch = !normalizedTerms.length || normalizedTerms.some((term) => haystack.includes(term));
-    record.mesh.visible = layerMatch && termMatch;
-  });
-
-  const matched = datasets.body.records.filter((record) => record.mesh.visible);
-  if (!matched.length) updateBodyVisibility();
-
+  const normalizedTerms = terms.map(term => String(term).toLowerCase());
+  bodyRegionRecords = new Set(datasets.body.records.filter(record => {
+    if (side && record.side.toLowerCase() !== side) return false;
+    const haystack = [record.name, record.meta?.region, record.meta?.fma].filter(Boolean).join(" ").toLowerCase();
+    return normalizedTerms.some(term => haystack.includes(term));
+  }));
+  setLayer(layer);
   fitVisibleRecords();
+}
+
+function wristLabel(record) {
+  if (!activeOrganId.startsWith("mano-") || activeDataset !== "body") return record.name;
+  const carpalNames = {
+    scaphoid: "Escafoides", lunate: "Semilunar", pisiform: "Pisiforme",
+    trapezium: "Trapecio", trapezoid: "Trapezoide", capitate: "Hueso grande", hamate: "Ganchoso",
+  };
+  const carpal = carpalNames[record.name.toLowerCase().replace(/^(left|right) /, "")];
+  if (carpal) return carpal;
+  if (/flexor retinaculum/i.test(record.name)) return "Retináculo flexor";
+  const metacarpal = record.name.match(/(first|second|third|fourth|fifth) metacarpal/i);
+  if (metacarpal) return "Metacarpiano " + ({first:"I", second:"II", third:"III", fourth:"IV", fifth:"V"})[metacarpal[1].toLowerCase()];
+  const finger = record.name.match(/(proximal|middle|distal) phalanx of (?:left|right) (index finger|middle finger|ring finger|little finger|thumb)/i);
+  if (finger) {
+    const segment = {proximal:"proximal", middle:"media", distal:"distal"}[finger[1].toLowerCase()];
+    const digit = {"index finger":"índice", "middle finger":"dedo medio", "ring finger":"anular", "little finger":"meñique", thumb:"pulgar"}[finger[2].toLowerCase()];
+    return `Falange ${segment} del ${digit}`;
+  }
+  return record.name;
 }
 
 function brainFilterForOrgan(organId) {
@@ -609,7 +693,7 @@ function setStructureLabelAnchor(mesh, worldPoint = null) {
 
   selectedLabelLocalPoint = mesh.worldToLocal(point.clone());
 
-  if (structureLabelName) structureLabelName.textContent = selectedRecord?.name || "Estructura anatómica";
+  if (structureLabelName) structureLabelName.textContent = selectedRecord ? wristLabel(selectedRecord) : "Estructura anatómica";
   if (structureLabelMeta) structureLabelMeta.textContent = labelMetaForRecord(selectedRecord);
 
   structureLabel.classList.add("visible");
@@ -625,7 +709,9 @@ function updateStructureLabelPosition() {
 
   const width = canvas.clientWidth;
   const height = canvas.clientHeight;
-  if (!width || !height) return;
+  if (!width || !height || (width === lastWidth && height === lastHeight)) return;
+  lastWidth = width;
+  lastHeight = height;
 
   const x = (projected.x * 0.5 + 0.5) * width;
   const y = (-projected.y * 0.5 + 0.5) * height;
@@ -723,7 +809,7 @@ function selectMesh(mesh, worldPoint = null) {
   emptySelection.hidden = true;
   selectionCard.hidden = false;
 
-  document.getElementById("structureName").textContent = record.name;
+  document.getElementById("structureName").textContent = wristLabel(record);
 
   const originalName = document.getElementById("structureOriginalName");
   const labelTissue = document.getElementById("detailLabelTissue");
@@ -774,7 +860,7 @@ function focusMesh(mesh) {
   const box = new THREE.Box3().setFromObject(mesh);
   const size = box.getSize(new THREE.Vector3());
   const center = box.getCenter(new THREE.Vector3());
-  const distance = Math.max(size.x, size.y, size.z, activeDataset === "brain" ? 0.004 : 0.08) * 3.3;
+  const distance = Math.max(size.x, size.y, size.z, activeDataset === "brain" ? 0.004 : 0.08) * 3.8;
 
   controls.target.copy(center);
   camera.position.set(center.x, center.y + distance * 0.15, center.z + distance);
@@ -791,7 +877,7 @@ function renderSearch() {
   }
 
   const matches = records
-    .filter((record) => record.name.toLowerCase().includes(query))
+    .filter(record => (!bodyRegionRecords || bodyRegionRecords.has(record)) && [record.name, wristLabel(record)].some(name => name.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").includes(query.normalize("NFD").replace(/\p{M}/gu, ""))))
     .sort((a, b) => a.name.localeCompare(b.name))
     .slice(0, 32);
 
@@ -807,7 +893,7 @@ function renderSearch() {
     matches.forEach((record) => {
       const item = document.createElement("button");
       item.type = "button";
-      item.textContent = record.name;
+      item.textContent = wristLabel(record);
 
       item.addEventListener("click", () => {
         isolatedMesh = null;
@@ -897,11 +983,11 @@ function buildGenericRecords(root, spec) {
       /^primitive[-_ ]*\d*$/i.test(rawText);
 
     const name =
-      spec.composeParts && inherited.badbearPartLabel
+      (spec.id === "heart-detailed" ? heartNames[rawText] : null) || (spec.composeParts && inherited.badbearPartLabel
         ? fallbackName
         : looksGeneric
           ? fallbackName
-          : cleanGenericName(rawText, fallbackName);
+          : cleanGenericName(rawText, fallbackName));
 
     if (Array.isArray(object.material)) {
       object.material = object.material.map((material) => material?.clone?.() || material);
@@ -1013,9 +1099,13 @@ function applyGenericFilter(terms = []) {
   const normalizedTerms = currentGenericFilterTerms.map((term) => String(term).toLowerCase());
 
   datasets.generic.records.forEach((record) => {
-    const matches =
-      !normalizedTerms.length ||
-      normalizedTerms.some((term) => record.searchText.includes(term));
+    const heart = currentGenericSpec?.id === "heart-detailed";
+    const layer = heartLayer.value || (normalizedTerms.some(term => /atrium|ventricle/.test(term)) ? "cavities" : "wall");
+    const cavity = /^(left|right)-(atrium|ventricle)$/.test(record.rawName);
+    const matchesLayer = !heart || (layer === "cavities" ? cavity : !cavity);
+    const matches = matchesLayer && (
+      !normalizedTerms.length || normalizedTerms.some(term => record.searchText.includes(term))
+    );
 
     record.mesh.visible = matches;
     record.pickable = matches;
@@ -1025,14 +1115,17 @@ function applyGenericFilter(terms = []) {
   const anyVisible = datasets.generic.records.some((record) => record.mesh.visible);
   if (!anyVisible) {
     datasets.generic.records.forEach((record) => {
-      record.mesh.visible = true;
-      record.pickable = true;
-      applyGenericRecordVisual(record);
+      const show = currentGenericSpec?.id !== "heart-detailed" || !normalizedTerms.length;
+      record.mesh.visible = show;
+      record.pickable = show;
+      if (show) applyGenericRecordVisual(record);
     });
   }
 
   isolatedMesh = null;
   resetSelectionPanel();
+  updateHeartParts();
+  applyCut();
 }
 
 function disposeGenericDataset() {
@@ -1401,23 +1494,15 @@ function buildBeautyBrainRecords(root) {
       ? object.material.map((material) => material.clone())
       : [object.material ? object.material.clone() : new THREE.MeshStandardMaterial()];
 
-    materials.forEach((material) => {
-      if ("roughness" in material) material.roughness = 0.46;
-      if ("metalness" in material) material.metalness = 0;
-      if ("clearcoat" in material) material.clearcoat = 0.18;
-      if ("clearcoatRoughness" in material) material.clearcoatRoughness = 0.55;
-      if (!material.map && material.color) material.color.set("#b8897f");
-      material.transparent = false;
-      material.opacity = 1;
-      material.depthWrite = true;
-      material.needsUpdate = true;
-    });
-
     object.material = Array.isArray(object.material) ? materials : materials[0];
 
     const baseStates = materials.map((material) => ({
       color: material.color?.clone?.() || null,
-      emissive: material.emissive?.clone?.() || null
+      emissive: material.emissive?.clone?.() || null,
+      emissiveIntensity: material.emissiveIntensity,
+      opacity: material.opacity,
+      transparent: material.transparent,
+      depthWrite: material.depthWrite
     }));
 
     result.push({
@@ -1459,14 +1544,15 @@ function applyBeautyRecordVisual(record) {
         material.emissive.lerp(new THREE.Color("#5bc8ff"), 0.20);
         material.emissiveIntensity = 0.55;
       } else {
-        material.emissiveIntensity = 1;
+        material.emissiveIntensity = base.emissiveIntensity;
       }
     }
 
-    material.transparent = opacity < 0.999;
-    material.opacity = opacity;
-    material.depthWrite = opacity >= 0.6;
-    material.needsUpdate = true;
+    const transparent = base.transparent || opacity < 1;
+    if (material.transparent !== transparent) material.needsUpdate = true;
+    material.transparent = transparent;
+    material.opacity = base.opacity * opacity;
+    material.depthWrite = base.depthWrite && opacity >= 0.6;
   });
 }
 
@@ -1705,8 +1791,8 @@ function selectCatalogOrgan(system, organ, button) {
   updateAnatomyRoute(system.id, activeOrganId);
 
   if (system.id === "osteomuscular" && organ?.bodyTerms?.length) {
-    applyBodyRegionFilter(organ.bodyTerms, organ.layer || "both");
-    showSystemNotice("");
+    applyBodyRegionFilter(organ.bodyTerms, organ.layer || "both", organ.side || "");
+    showSystemNotice(organ.notice || "");
     return;
   }
 
@@ -1834,7 +1920,7 @@ function initialiseCatalog() {
 
 document.querySelectorAll("[data-layer]").forEach((button) => {
   button.addEventListener("click", () => {
-    setActiveDataset("body");
+    if (activeDataset !== "body") setActiveDataset("body");
     setLayer(button.dataset.layer);
     fitVisibleRecords();
   });
@@ -1918,7 +2004,7 @@ renderer.domElement.addEventListener("pointerup", (event) => {
 
   const hit = hits.find((candidate) => {
     const record = recordForObject(candidate.object);
-    return record && record.pickable !== false;
+    return record && record.pickable !== false && renderer.clippingPlanes.every(plane => plane.distanceToPoint(candidate.point) >= 0);
   });
 
   if (hit) selectMesh(hit.object, hit.point);
@@ -1932,6 +2018,8 @@ window.addEventListener("popstate", () => {
   renderCatalog(requestedSystem, requestedOrgan);
 });
 
+let lastWidth = 0;
+let lastHeight = 0;
 function resize() {
   const width = canvas.clientWidth;
   const height = canvas.clientHeight;

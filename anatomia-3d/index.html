@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Anatomía 3D | BADBEAR.MED</title>
   <meta name="description" content="Atlas anatómico 3D interactivo de BADBEAR.MED para explorar huesos y músculos por estructura.">
-  <link rel="stylesheet" href="anatomia.css?v=20261019-label1">
+  <link rel="stylesheet" href="anatomia.css?v=20261205-capascardiacas">
 </head>
 <body>
   <header class="topbar">
@@ -20,11 +20,21 @@
     </nav>
   </header>
 
-  <main class="anatomy-app">
+  <section class="atlas-library" id="atlas-library" aria-labelledby="atlas-title" hidden>
+    <header class="atlas-library-head">
+      <div><h1 id="atlas-title">Atlas de Anatomía 3D</h1><p>Explora por región o busca un modelo del atlas.</p></div>
+      <label for="atlas-search">Buscar modelo<input id="atlas-search" type="search" placeholder="Ej. cráneo, corazón, mano"></label>
+    </header>
+    <nav class="atlas-regions" id="atlas-regions" aria-label="Regiones anatómicas"></nav>
+    <div id="atlas-models"></div>
+    <p id="atlas-empty" hidden>No hay modelos disponibles para esta búsqueda.</p>
+    <noscript>Activa JavaScript para explorar el atlas.</noscript>
+  </section>
+  <main class="anatomy-app" id="atlas-viewer" hidden>
     <aside class="panel panel-left">
       <div class="eyebrow">CIENCIAS BÁSICAS · ATLAS INTERACTIVO</div>
       <h1>Anatomía <span>3D</span></h1>
-      <p class="lead">Explora el cuerpo por sistemas y órganos. La base osteomuscular ya es interactiva; cerebro, corazón, pulmones y demás órganos quedan organizados para incorporar sus modelos 3D progresivamente.</p>
+      <p class="lead">Explora el cuerpo por sistemas. En Osteomuscular, abre Mano y muñeca para estudiar el carpo, los metacarpianos y las falanges.</p>
 
       <section class="control-group anatomy-catalog">
         <div class="catalog-heading">
@@ -49,7 +59,7 @@
       <section class="control-group search-wrap">
         <label for="structureSearch">Buscar estructura</label>
         <input id="structureSearch" type="search" placeholder="Ej. femur, atlas, deltoid..." autocomplete="off">
-        <small class="search-help">El modelo osteomuscular conserva por ahora la nomenclatura original en inglés.</small>
+        <small class="search-help">Para mano y muñeca puedes buscar los huesos en español o inglés.</small>
         <div id="searchResults" class="search-results" hidden></div>
       </section>
 
@@ -70,7 +80,33 @@
         <small class="search-help">100% = sólido. Reduce la opacidad para explorar estructuras internas y relaciones anatómicas.</small>
       </section>
 
-      <section class="control-group">
+      <section class="control-group" id="atlas-cut">
+        <h2>Corte del modelo</h2>
+        <label for="cut-plane">Plano</label>
+        <select id="cut-plane">
+          <option value="">Sin corte</option>
+          <option value="x">Sagital</option>
+          <option value="y">Transversal</option>
+          <option value="z">Coronal</option>
+        </select>
+        <label for="cut-depth">Posición del corte</label>
+        <input type="range" id="cut-depth" min="0" max="100" value="50" disabled>
+        <button type="button" id="cut-invert" class="wide-button" aria-pressed="false" disabled>Invertir lado visible</button>
+        <p class="search-help">El corte revela las superficies que existen en la malla.</p>
+      </section>
+      <section class="control-group" id="heart-parts" hidden>
+        <h2>Partes del corazón</h2>
+        <label for="heart-layer">Vista cardíaca</label>
+        <select id="heart-layer">
+          <option value="">Según la ficha</option>
+          <option value="wall">Pared y vasos</option>
+          <option value="cavities">Cavidades aisladas</option>
+        </select>
+        <label for="heart-part">Seleccionar estructura</label>
+        <select id="heart-part"><option value="">Elige una parte</option></select>
+        <p class="search-help">Las válvulas, las cuerdas tendinosas y los músculos papilares no están disponibles como piezas independientes en este modelo.</p>
+      </section>
+      <section class="control-group" id="atlas-views">
         <h2>Vista</h2>
         <div class="view-grid">
           <button type="button" data-view="front">Anterior</button>
@@ -89,6 +125,12 @@
 
     <section class="viewer-shell" aria-label="Visor anatómico 3D">
       <canvas id="anatomyCanvas"></canvas>
+      <div class="atlas-view-toolbar" aria-label="Controles rápidos del visor">
+        <a id="atlas-back" href="./">Catálogo</a>
+        <a href="#atlas-views" id="atlas-tools">Cortes y vistas</a>
+        <button type="button" id="atlas-center">Centrar</button>
+        <button type="button" id="atlas-focus" aria-pressed="false">Ampliar visor</button>
+      </div>
       <div id="structureLabel" class="structure-label" aria-hidden="true">
         <span class="structure-label__pin" aria-hidden="true"></span>
         <span class="structure-label__card">
@@ -141,7 +183,7 @@
     <p><a href="https://github.com/Charleeh/ecorche" target="_blank" rel="noopener noreferrer">Fuente y licencia del modelo</a> · <a href="ATTRIBUTION.md">Atribución completa</a></p>
   </footer>
 
-  <script src="catalogo.js?v=20261019-urinary3"></script>
+  <script src="catalogo.js?v=20261205-mano"></script>
   <script type="importmap">
   {
     "imports": {
@@ -150,6 +192,6 @@
     }
   }
   </script>
-  <script type="module" src="anatomia.js?v=20261019-urinary3"></script>
+  <script type="module" src="atlas-navegacion.js?v=20261205-capascardiacas"></script>
 </body>
 </html>
