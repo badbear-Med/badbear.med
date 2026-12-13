@@ -104,22 +104,45 @@
 
       if (!visibles.length) continue;
 
-      const yearSection = document.createElement("section");
+      const yearSection = document.createElement("details");
       yearSection.className = "curriculum-year";
+      yearSection.dataset.year = String(year);
+      if (q) yearSection.open = true;
 
-      const yearHead = document.createElement("div");
+      const yearHead = document.createElement("summary");
       yearHead.className = "curriculum-year__head";
-      yearHead.innerHTML = `<span>PREGRADO</span><h3>${ordinalAnio(year)}</h3>`;
+      yearHead.innerHTML = `
+        <div class="curriculum-year__title">
+          <span>PREGRADO</span>
+          <h3>${ordinalAnio(year)}</h3>
+        </div>
+        <div class="curriculum-year__meta">
+          <b>${visibles.reduce((n,b)=>n+b.cursos.length,0)} asignaturas</b>
+          <span class="curriculum-chevron" aria-hidden="true">⌄</span>
+        </div>
+      `;
 
-      yearSection.appendChild(yearHead);
+      const yearBody = document.createElement("div");
+      yearBody.className = "curriculum-year__body";
 
       visibles.forEach((bloque) => {
-        const semester = document.createElement("div");
+        const semester = document.createElement("details");
         semester.className = "curriculum-semester";
+        semester.dataset.semester = String(bloque.semestre);
+        if (q) semester.open = true;
 
-        const semHead = document.createElement("div");
+        const semHead = document.createElement("summary");
         semHead.className = "curriculum-semester__head";
-        semHead.innerHTML = `<div><strong>Semestre ${bloque.semestre}</strong><span>${bloque.creditos} créditos</span></div><b>${bloque.cursos.length} asignaturas</b>`;
+        semHead.innerHTML = `
+          <div>
+            <strong>Semestre ${bloque.semestre}</strong>
+            <span>${bloque.creditos} créditos</span>
+          </div>
+          <div class="curriculum-semester__right">
+            <b>${bloque.cursos.length} asignaturas</b>
+            <span class="curriculum-chevron" aria-hidden="true">⌄</span>
+          </div>
+        `;
 
         const cards = document.createElement("div");
         cards.className = "curriculum-courses";
@@ -129,9 +152,10 @@
         });
 
         semester.append(semHead, cards);
-        yearSection.appendChild(semester);
+        yearBody.appendChild(semester);
       });
 
+      yearSection.append(yearHead, yearBody);
       contenedor.appendChild(yearSection);
     }
 
@@ -140,6 +164,11 @@
       empty.className = "sin-resultados";
       empty.textContent = "No encontramos asignaturas con ese criterio.";
       contenedor.appendChild(empty);
+    }
+
+    if (anio !== "todos" && !q) {
+      const selectedYear = contenedor.querySelector('.curriculum-year[data-year="' + anio + '"]');
+      if (selectedYear) selectedYear.open = true;
     }
 
     if (contador) contador.textContent = String(total);
