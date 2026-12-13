@@ -1,6 +1,5 @@
 globalThis.BADBEAR_CURRICULUM_2019 = {
-  nombre: "Plan de Estudios 2019 · Medicina UNFV",
-  resolucion: "R. N.° 3928-2018-CU-UNFV",
+  nombre: "Formación médica de pregrado",
   semestres: 14,
   asignaturas: 64,
   creditos: 338,
