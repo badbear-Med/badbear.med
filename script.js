@@ -1,114 +1,151 @@
 (() => {
   "use strict";
 
-  const cursos = Array.isArray(window.BADBEAR_COURSES) ? window.BADBEAR_COURSES : [];
+  const curriculum = window.BADBEAR_CURRICULUM_2019;
+  const links = window.BADBEAR_CURRICULUM_LINKS || {};
+  const subareas = window.BADBEAR_CURRICULUM_SUBAREAS || {};
+
   const contenedor = document.getElementById("lista-cursos");
   const buscador = document.getElementById("buscar-curso");
-  const filtro = document.getElementById("filtro-categoria");
+  const filtroAnio = document.getElementById("filtro-anio");
   const contador = document.getElementById("contador-cursos");
 
-  if (!contenedor) return;
+  if (!contenedor || !curriculum?.bloques) return;
 
   const normalizar = (texto) => String(texto || "")
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase();
 
-  function etiquetaEstado(estado) {
-    return estado === "integrado" ? "Integrado" : "Base preparada";
+  const ordinalAnio = (n) => n === 7 ? "7.º año · Internado" : `${n}.º año`;
+
+  function crearSubarea(item) {
+    const el = item.href ? document.createElement("a") : document.createElement("span");
+    el.className = "curriculum-subarea";
+    el.textContent = item.nombre;
+    if (item.href) el.href = item.href;
+    return el;
   }
 
-  function tarjetaCurso(curso) {
-    const a = document.createElement("a");
-    a.className = "tarjeta";
-    a.href = curso.href;
+  function crearCurso(curso, bloque) {
+    const card = document.createElement("article");
+    card.className = "curriculum-course";
+    card.dataset.search = normalizar(
+      [curso.nombre, curso.codigo, ...(curso.subareas || []), ...(subareas[curso.codigo] || []).map(x => x.nombre)].join(" ")
+    );
 
     const top = document.createElement("div");
-    top.className = "tarjeta-top";
+    top.className = "curriculum-course__top";
 
-    const icono = document.createElement("div");
-    icono.className = "icono";
-    icono.setAttribute("aria-hidden", "true");
+    const codigo = document.createElement("span");
+    codigo.className = "curriculum-code";
+    codigo.textContent = curso.codigo;
 
-    if (curso.logo) {
-      icono.classList.add("logo-curso");
-      const img = document.createElement("img");
-      img.src = curso.logo;
-      img.alt = "";
-      img.loading = "lazy";
-      let intentoAlternativo = false;
-      img.addEventListener("error", () => {
-        if (!intentoAlternativo && curso.logoAlternativo) {
-          intentoAlternativo = true;
-          img.src = curso.logoAlternativo;
-          return;
-        }
-        icono.classList.remove("logo-curso");
-        icono.textContent = curso.icono || "📘";
-      });
-      icono.appendChild(img);
-    } else {
-      icono.textContent = curso.icono || "📘";
+    const creditos = document.createElement("span");
+    creditos.className = "curriculum-credits";
+    creditos.textContent = `${curso.creditos} cr.`;
+
+    top.append(codigo, creditos);
+
+    const title = document.createElement("h4");
+    title.textContent = curso.nombre;
+
+    const meta = document.createElement("p");
+    meta.className = "curriculum-course__meta";
+    meta.textContent = `${ordinalAnio(bloque.anio)} · Semestre ${bloque.semestre}`;
+
+    card.append(top, title, meta);
+
+    const areas = subareas[curso.codigo] || (curso.subareas || []).map(nombre => ({ nombre }));
+    if (areas.length) {
+      const box = document.createElement("div");
+      box.className = "curriculum-subareas";
+      areas.forEach((item) => box.appendChild(crearSubarea(item)));
+      card.appendChild(box);
     }
 
-    const estado = document.createElement("span");
-    estado.className = `estado-curso ${curso.estado}`;
-    estado.textContent = etiquetaEstado(curso.estado);
+    const portal = links[curso.codigo];
+    if (portal) {
+      const a = document.createElement("a");
+      a.className = "curriculum-open";
+      a.href = portal.href;
+      a.textContent = portal.etiqueta || "Abrir portal";
+      card.appendChild(a);
+    } else {
+      const pending = document.createElement("span");
+      pending.className = "curriculum-pending";
+      pending.textContent = "Sección preparada · materiales después";
+      card.appendChild(pending);
+    }
 
-    top.append(icono, estado);
-
-    const categoria = document.createElement("span");
-    categoria.className = "categoria-curso";
-    categoria.textContent = curso.categoria;
-
-    const titulo = document.createElement("h3");
-    titulo.textContent = curso.nombre;
-
-    const descripcion = document.createElement("p");
-    descripcion.textContent = curso.descripcion;
-
-    const entrar = document.createElement("span");
-    entrar.className = "entrar";
-    entrar.textContent = curso.estado === "integrado" ? "Ingresar al curso" : "Abrir estructura";
-
-    a.append(top, categoria, titulo, descripcion, entrar);
-
-    const ficha = document.createElement("div");
-    ficha.className = "catalog-course";
-    const vivo = document.createElement("a");
-    vivo.className = "catalog-live-link";
-    vivo.href = "badbear-campus/clases-en-vivo.html?curso=" + encodeURIComponent(curso.id);
-    vivo.target = "_top";
-    vivo.textContent = "Clases en vivo";
-    vivo.setAttribute("aria-label", "Clases en vivo de " + curso.nombre);
-    ficha.append(a, vivo);
-    return ficha;
+    return card;
   }
 
   function render() {
-    const texto = normalizar(buscador?.value);
-    const categoria = filtro?.value || "todos";
-
-    const filtrados = cursos.filter((curso) => {
-      const coincideTexto = !texto || normalizar(`${curso.nombre} ${curso.descripcion} ${curso.categoria}`).includes(texto);
-      const coincideCategoria = categoria === "todos" || curso.categoria === categoria;
-      return coincideTexto && coincideCategoria;
-    });
-
+    const q = normalizar(buscador?.value);
+    const anio = filtroAnio?.value || "todos";
     contenedor.innerHTML = "";
-    filtrados.forEach((curso) => contenedor.appendChild(tarjetaCurso(curso)));
 
-    if (!filtrados.length) {
-      const vacio = document.createElement("div");
-      vacio.className = "sin-resultados";
-      vacio.textContent = "No encontramos cursos con esos filtros.";
-      contenedor.appendChild(vacio);
+    let total = 0;
+
+    for (let year = 1; year <= 7; year++) {
+      if (anio !== "todos" && Number(anio) !== year) continue;
+
+      const bloques = curriculum.bloques.filter((b) => b.anio === year);
+      const visibles = bloques.map((bloque) => ({
+        ...bloque,
+        cursos: bloque.cursos.filter((curso) => {
+          const areas = subareas[curso.codigo] || [];
+          return !q || normalizar(
+            [curso.nombre, curso.codigo, ...(curso.subareas || []), ...areas.map(a => a.nombre)].join(" ")
+          ).includes(q);
+        })
+      })).filter((b) => b.cursos.length);
+
+      if (!visibles.length) continue;
+
+      const yearSection = document.createElement("section");
+      yearSection.className = "curriculum-year";
+
+      const yearHead = document.createElement("div");
+      yearHead.className = "curriculum-year__head";
+      yearHead.innerHTML = `<span>PLAN 2019</span><h3>${ordinalAnio(year)}</h3>`;
+
+      yearSection.appendChild(yearHead);
+
+      visibles.forEach((bloque) => {
+        const semester = document.createElement("div");
+        semester.className = "curriculum-semester";
+
+        const semHead = document.createElement("div");
+        semHead.className = "curriculum-semester__head";
+        semHead.innerHTML = `<div><strong>Semestre ${bloque.semestre}</strong><span>${bloque.creditos} créditos</span></div><b>${bloque.cursos.length} asignaturas</b>`;
+
+        const cards = document.createElement("div");
+        cards.className = "curriculum-courses";
+        bloque.cursos.forEach((curso) => {
+          cards.appendChild(crearCurso(curso, bloque));
+          total += 1;
+        });
+
+        semester.append(semHead, cards);
+        yearSection.appendChild(semester);
+      });
+
+      contenedor.appendChild(yearSection);
     }
 
-    if (contador) contador.textContent = String(filtrados.length);
+    if (!total) {
+      const empty = document.createElement("div");
+      empty.className = "sin-resultados";
+      empty.textContent = "No encontramos asignaturas con ese criterio.";
+      contenedor.appendChild(empty);
+    }
+
+    if (contador) contador.textContent = String(total);
   }
 
   buscador?.addEventListener("input", render);
-  filtro?.addEventListener("change", render);
+  filtroAnio?.addEventListener("change", render);
   render();
 })();
