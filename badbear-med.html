@@ -63,30 +63,51 @@
     simuladores, audios, PDF, videos y recursos de repaso.
   </p>
 </div>
-      <div class="controles-cursos">
+      <div class="malla-resumen" aria-label="Plan curricular 2019">
+        <div><strong>7</strong><span>años académicos</span></div>
+        <div><strong>14</strong><span>semestres</span></div>
+        <div><strong>64</strong><span>asignaturas</span></div>
+        <div><strong>338</strong><span>créditos</span></div>
+      </div>
+
+      <div class="controles-cursos controles-curriculum">
         <label class="buscador-cursos">
-          <span>Buscar curso</span>
-          <input id="buscar-curso" type="search" placeholder="Ej. Nefrología, Psiquiatría, Cirugía..." autocomplete="off">
+          <span>Buscar asignatura</span>
+          <input id="buscar-curso" type="search" placeholder="Ej. Semiología, Medicina I, Anatomía..." autocomplete="off">
         </label>
         <label class="filtro-cursos">
-          <span>Área</span>
-          <select id="filtro-categoria">
-            <option value="todos">Todas</option>
-            <option value="Medicina">Medicina</option>
-            <option value="Cirugía">Cirugía</option>
-            <option value="Diagnóstico">Diagnóstico</option>
-            <option value="Ciencias básicas">Ciencias básicas</option>
-            <option value="Investigación">Investigación</option>
+          <span>Año</span>
+          <select id="filtro-anio">
+            <option value="todos">Todos los años</option>
+            <option value="1">1.º año</option>
+            <option value="2">2.º año</option>
+            <option value="3">3.º año</option>
+            <option value="4">4.º año</option>
+            <option value="5">5.º año</option>
+            <option value="6">6.º año</option>
+            <option value="7">7.º año</option>
           </select>
         </label>
       </div>
 
       <div class="resumen-cursos" aria-live="polite">
-        <strong id="contador-cursos">0</strong>
-        <span>cursos disponibles en el portal</span>
+        <strong id="contador-cursos">64</strong>
+        <span>asignaturas del Plan de Estudios 2019</span>
       </div>
 
-      <div id="lista-cursos" class="contenedor-cursos"></div>
+      <div id="lista-cursos" class="curriculum-grid"></div>
+
+      <div class="formacion-complementaria">
+        <div>
+          <span>PREPARACIÓN COMPLEMENTARIA</span>
+          <h3>ENAM y Residentado</h3>
+          <p>Estos espacios quedan fuera de la malla de pregrado y se desarrollarán como áreas independientes.</p>
+        </div>
+        <div class="formacion-complementaria__acciones">
+          <a href="enam/index.html">Abrir ENAM</a>
+          <span>Residentado · estructura preparada</span>
+        </div>
+      </div>
     </section>
 
     <section id="recursos" class="recursos">
@@ -128,7 +149,8 @@
   </footer>
 
   <script src="assets/js/courses.js"></script>
-  <script src="script.js?v=en-vivo-1"></script>
+  <script src="assets/js/curriculum-2019.js?v=20261212-1"></script>
+  <script src="script.js?v=curriculum-2019-1"></script>
   <script src="assets/js/bb-responsive-global-v21.js"></script>
 </body>
 </html>
