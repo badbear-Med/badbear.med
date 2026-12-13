@@ -109,7 +109,7 @@
 
       const yearHead = document.createElement("div");
       yearHead.className = "curriculum-year__head";
-      yearHead.innerHTML = `<span>PLAN 2019</span><h3>${ordinalAnio(year)}</h3>`;
+      yearHead.innerHTML = `<span>PREGRADO</span><h3>${ordinalAnio(year)}</h3>`;
 
       yearSection.appendChild(yearHead);
 
