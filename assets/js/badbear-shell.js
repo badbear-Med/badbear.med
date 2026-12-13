@@ -435,7 +435,7 @@
   function navigateFrame(raw, pushHistory = false) {
     const pageUrl = new URL(sanitizePage(raw));
     if (pageUrl.pathname.endsWith(".html") || pageUrl.pathname.endsWith("/")) {
-      pageUrl.searchParams.set("_ui", "20261011-clean-navigation2");
+      pageUrl.searchParams.set("_ui", "20261213-curriculum-accordion2");
     }
     const target = pageUrl.href;
     if (playerView === "closed" &&
