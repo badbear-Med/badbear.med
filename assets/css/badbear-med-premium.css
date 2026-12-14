@@ -1,0 +1,82 @@
+/* BADBEAR.MED | Interfaz académica profesional 2026-12-14
+   Solo presentación; no modifica datos, permisos ni enlaces curriculares. */
+:root{--med-ink:#10263e;--med-navy:#0b233b;--med-blue:#075d81;--med-teal:#087e94;--med-line:#d5e3ea;--med-soft:#f0f7fa;--med-white:#fff}
+body{background:#edf4f8!important;color:var(--med-ink)}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;background:radial-gradient(circle at 90% 30%,rgba(61,166,185,.13),transparent 32%),radial-gradient(circle at 1% 65%,rgba(30,100,162,.08),transparent 38%)}
+.header{background:#0b233b!important;border-bottom:1px solid #315169!important;box-shadow:0 8px 26px #081c2b1a;min-height:72px;height:auto;padding:12px clamp(18px,5vw,86px)!important;gap:22px}
+.header .logo,.header .logo:visited{color:#fff!important;font-size:clamp(19px,2vw,25px);letter-spacing:-.035em;white-space:nowrap}.header .logo span{color:#64d4df!important}
+.header nav{align-items:center;gap:clamp(8px,1.5vw,22px);flex-wrap:wrap}
+.header nav a{color:#dceaf1!important;font-size:13px;line-height:1.4;padding:9px 8px;border-radius:9px;transition:background .2s,color .2s}
+.header nav a:hover,.header nav a:focus-visible{background:#173c55;color:#fff!important}
+.header nav a[href="#cursos"]{background:#0c526a;color:#fff!important}
+main{overflow:clip}
+.hero-showcase{background:linear-gradient(123deg,#08263f 0%,#0b425d 56%,#096878 100%)!important}
+.cursos{position:relative;isolation:isolate;padding:64px clamp(20px,5vw,84px) 85px!important;background:linear-gradient(180deg,#e9f4f8 0%,#f4f8fb 25%,#edf4f8 100%)!important}
+.cursos::before{content:"";position:absolute;z-index:-1;inset:0 0 auto;height:520px;pointer-events:none;background:radial-gradient(ellipse at 83% 3%,#a8dfe44c,transparent 45%),radial-gradient(ellipse at 3% 12%,#b5d4f044,transparent 43%)}
+.cursos .cursos-intro{max-width:1200px!important;margin:0 auto 24px!important;padding:34px clamp(24px,4vw,54px)!important;border:1px solid #c0dbe3!important;border-radius:25px!important;text-align:left!important;background:linear-gradient(110deg,#fff 0%,#f2fcff 68%,#d4edf3 100%)!important;box-shadow:0 16px 40px #10395414!important;position:relative;overflow:hidden}
+.cursos .cursos-intro::after{content:"+";position:absolute;right:44px;top:0;font-size:205px;line-height:1;font-weight:300;color:#077b8b12;pointer-events:none}
+.cursos .cursos-intro>span{display:inline-block;color:#08708c!important;font-size:11px!important;font-weight:900;letter-spacing:.18em;background:#e2f3f7;border:1px solid #c5e7ee;border-radius:999px;padding:7px 12px;margin-bottom:15px}
+.cursos .cursos-intro h2{color:#102e48!important;font-size:clamp(30px,3.6vw,48px)!important;line-height:1.12!important;letter-spacing:-.045em!important;max-width:790px;margin:0!important}
+.cursos .cursos-intro p{max-width:780px!important;margin:13px 0 0!important;color:#536b7d!important;font-size:clamp(14px,1.2vw,16px)!important;line-height:1.75}
+.malla-resumen{max-width:1200px!important;gap:16px!important;margin:0 auto 25px!important}
+.malla-resumen>div{position:relative;min-height:118px;padding:21px 22px 21px 84px!important;background:#fff!important;border:1px solid #d3e3e9!important;border-radius:18px!important;box-shadow:0 9px 26px #13374d11!important;display:flex;flex-direction:column;justify-content:center}
+.malla-resumen>div::before{content:"";position:absolute;left:20px;top:calc(50% - 23px);width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(145deg,#e2f7fa,#c8e9f0);color:#05657d;font-size:24px;font-weight:800}
+.malla-resumen>div:nth-child(1)::before{content:"Ⅰ—Ⅶ";font-size:14px}
+.malla-resumen>div:nth-child(2)::before{content:"▤"}
+.malla-resumen>div:nth-child(3)::before{content:"✚"}
+.malla-resumen>div:nth-child(4)::before{content:"Σ"}
+.malla-resumen strong{font-size:clamp(26px,2.8vw,37px)!important;line-height:1.05!important;color:#093d61!important;letter-spacing:-.05em}
+.malla-resumen span{font-size:13px!important;color:#526b7e!important;margin-top:6px!important;font-weight:700}
+.controles-curriculum{max-width:1200px!important;grid-template-columns:minmax(0,1fr) 245px!important;align-items:end;gap:16px!important;margin-bottom:15px!important}
+.buscador-cursos span,.filtro-cursos span{color:#29475e!important;font-size:13px!important;font-weight:800!important}
+.buscador-cursos input,.filtro-cursos select{min-height:53px;padding:14px 18px!important;border:1px solid #bfd5df!important;border-radius:13px!important;background:#fff!important;font-size:15px!important;color:#142b42!important;box-shadow:0 5px 15px #1e415d0d;transition:border-color .2s,box-shadow .2s}
+.buscador-cursos input:focus,.filtro-cursos select:focus{border-color:#07849c!important;outline:3px solid #8bd4dc77!important;box-shadow:0 5px 20px #0e7b8c19!important}
+.resumen-cursos{max-width:1200px!important;color:#587185!important;font-size:13px!important;margin-bottom:17px!important}.resumen-cursos strong{color:#08708a!important;font-size:17px!important}
+.curriculum-grid{max-width:1200px!important;gap:14px!important}
+details.curriculum-year{border:1px solid #d2e2e9!important;border-radius:19px!important;background:#fff!important;padding:0!important;box-shadow:0 7px 22px #163e5710!important;overflow:hidden;transition:border-color .2s,box-shadow .2s}
+details.curriculum-year:hover{border-color:#9dcbd4!important;box-shadow:0 11px 26px #163e5719!important}
+details.curriculum-year[open]{border-color:#91c8d4!important;box-shadow:0 12px 30px #064e631b!important}
+.curriculum-year__head{min-height:94px;padding:19px 26px!important;margin:0!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:18px!important;background:linear-gradient(100deg,#fff 0%,#f9fdfe 100%);border-bottom:0!important}
+.curriculum-year[open]>.curriculum-year__head{background:linear-gradient(100deg,#e9f6f9,#f8fdff)!important;border-bottom:1px solid #c9e3e9!important;margin:0!important}
+.curriculum-year__title{display:flex!important;align-items:center!important;gap:17px!important;min-width:0}
+.curriculum-year__title::before{content:"✚";display:grid;place-items:center;flex:0 0 52px;width:52px;height:52px;border-radius:14px;background:#e0f2f6;color:#075f7b;font-size:26px}
+.curriculum-year[data-year="2"] .curriculum-year__title::before{content:"⌕"}
+.curriculum-year[data-year="3"] .curriculum-year__title::before{content:"⚕"}
+.curriculum-year[data-year="4"] .curriculum-year__title::before{content:"♡"}
+.curriculum-year[data-year="5"] .curriculum-year__title::before{content:"✚"}
+.curriculum-year[data-year="6"] .curriculum-year__title::before{content:"▥"}
+.curriculum-year[data-year="7"] .curriculum-year__title::before{content:"⚕"}
+.curriculum-year__title>span{font-size:10px!important;color:#08738b!important;letter-spacing:.16em!important;white-space:nowrap}
+.curriculum-year__title h3{font-size:clamp(22px,2.3vw,29px)!important;line-height:1.2!important;color:#132c43!important;white-space:normal}
+.curriculum-year__meta{gap:16px!important;flex-wrap:wrap;justify-content:flex-end}
+.curriculum-year__meta b{font-size:12px!important;font-weight:800;background:#dff1f5;color:#185a70!important;padding:9px 13px;border-radius:999px;white-space:nowrap}
+.curriculum-chevron{width:35px!important;height:35px!important;font-size:22px!important;color:#135c77!important;background:#fff!important;border:1px solid #cbdfe8!important;box-shadow:0 3px 9px #102d4012;transition:transform .2s}
+.curriculum-year[open]>.curriculum-year__head .curriculum-chevron,.curriculum-semester[open]>.curriculum-semester__head .curriculum-chevron{transform:rotate(180deg)}
+.curriculum-year__body{padding:18px!important;gap:15px!important;background:#f9fcfe}
+.curriculum-semester{margin:0!important;border:1px solid #d5e4ec!important;border-radius:15px!important;background:#fff!important}
+.curriculum-semester__head{min-height:63px;padding:14px 19px!important;margin:0!important;background:#eff6f9!important;border-radius:14px!important;gap:14px!important}
+.curriculum-semester__head strong{font-size:16px!important;color:#123951!important}
+.curriculum-semester__head span,.curriculum-semester__head b{font-size:12px!important;color:#49697a!important}
+.curriculum-semester[open]>.curriculum-semester__head{background:#e5f2f6!important;border-bottom:1px solid #d0e1e7!important}
+.curriculum-semester .curriculum-courses{padding:19px!important;gap:15px!important}
+.curriculum-course{background:#fff!important;border:1px solid #dce8ec!important;border-radius:15px!important;min-height:225px;padding:20px!important;box-shadow:0 4px 12px #102d4009;transition:border-color .2s,transform .2s,box-shadow .2s}
+.curriculum-course:hover{transform:translateY(-3px)!important;border-color:#69b4c4!important;box-shadow:0 13px 29px #143b5319!important}
+.curriculum-course h4{font-size:18px!important;line-height:1.36!important;margin:15px 0 8px!important;color:#12334d!important}
+.curriculum-code{padding:6px 9px!important;background:#edf4f7!important;color:#547083!important;font-size:11px!important;border-radius:7px!important}
+.curriculum-credits{padding:6px 9px!important;background:#e2f5f6!important;color:#056e85!important;font-size:11px!important;border-radius:7px!important}
+.curriculum-course__meta{color:#6c8292!important;font-size:12px!important}
+.curriculum-subareas{gap:7px!important;margin:9px 0 14px!important}
+.curriculum-subarea{background:#edf7fa!important;color:#27627b!important;border:1px solid #cbe5eb!important;font-size:11px!important;padding:6px 10px!important;line-height:1.35!important;border-radius:8px!important}
+a.curriculum-subarea:hover{color:#034d66!important;background:#d5f0f5!important;border-color:#76c1d1!important}
+.curriculum-open{color:#086480!important;font-size:12px!important;padding:7px 0!important}
+.curriculum-open--original{color:#075b78!important;font-weight:900!important}
+.curriculum-open--ficha{color:#40677e!important}
+.curriculum-pending{color:#758c9b!important;font-size:11px!important}
+.catalogo-areas{max-width:1200px!important;margin-top:45px!important}.catalogo-area{background:#fff!important;border-color:#d1e2e9!important;border-radius:21px!important;box-shadow:0 9px 24px #163b5010}
+.catalogo-area .cabecera-seccion{text-align:left!important;margin-left:0!important}
+.catalogo-area__grid a{border-radius:13px!important;background:#f7fbfd!important;border-color:#d5e5eb!important;transition:transform .2s,box-shadow .2s}
+.catalogo-area__grid a:hover{transform:translateY(-3px);box-shadow:0 8px 18px #16435b16}
+:where(a,button,input,select,summary):focus-visible{outline:3px solid #10a6bd!important;outline-offset:3px!important}
+@media(max-width:1000px){.malla-resumen>div{padding-left:20px!important;padding-top:75px!important}.malla-resumen>div::before{top:17px;left:20px}.curriculum-courses{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media(max-width:700px){.cursos{padding:28px 14px 50px!important}.cursos .cursos-intro{padding:24px 20px!important;border-radius:18px!important}.cursos .cursos-intro::after{display:none}.cursos .cursos-intro h2{font-size:30px!important}.malla-resumen{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}.malla-resumen>div{min-height:112px;padding:15px!important;padding-left:62px!important}.malla-resumen>div::before{top:20px;left:11px;width:39px;height:39px;font-size:19px}.malla-resumen strong{font-size:28px!important}.malla-resumen span{font-size:11px!important}.controles-curriculum{grid-template-columns:1fr!important}.curriculum-year__head{padding:15px!important;min-height:82px}.curriculum-year__title{gap:10px!important}.curriculum-year__title::before{width:40px;height:40px;flex-basis:40px;font-size:21px}.curriculum-year__title h3{font-size:20px!important}.curriculum-year__meta b{padding:6px 9px;font-size:10px!important}.curriculum-year__body{padding:10px!important}.curriculum-courses{grid-template-columns:1fr!important}.curriculum-semester .curriculum-courses{padding:12px!important}.curriculum-course{min-height:190px}.header nav{display:none!important}}
+@media(prefers-reduced-motion:reduce){.curriculum-course,.curriculum-chevron,.catalogo-area__grid a{transition:none!important}}
