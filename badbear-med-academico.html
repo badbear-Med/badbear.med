@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="assets/css/bb-extras.css?v=20261001-group1">
   <link rel="stylesheet" href="assets/css/clean-navigation.css?v=20261011-clean-navigation2">
   <link rel="stylesheet" href="badbear-campus/clases-en-vivo.css?v=1">
+  <link rel="stylesheet" href="assets/css/catalogo-areas.css?v=20261213">
 </head>
 <body>
   <header class="header">
@@ -19,7 +20,9 @@
     <nav aria-label="Navegación principal">
       <a href="#inicio">Inicio</a>
       <a href="#cursos">Cursos</a>
-      <a href="enam/index.html">ENAM</a>
+      <a href="#especialidades">Especialidades</a>
+      <a href="#preparacion-enam">ENAM</a>
+      <a href="#complementos">Complementos</a>
       <a href="index.html">WAJOMEA.GROUP</a>
       <a href="#recursos">Recursos</a>
       <a href="#proyecto">Proyecto</a>
@@ -97,16 +100,36 @@
 
       <div id="lista-cursos" class="curriculum-grid"></div>
 
-      <div class="formacion-complementaria">
-        <div>
-          <span>PREPARACIÓN COMPLEMENTARIA</span>
-          <h3>ENAM y Residentado</h3>
-          <p>Estos espacios quedan fuera de la malla de pregrado y se desarrollarán como áreas independientes.</p>
-        </div>
-        <div class="formacion-complementaria__acciones">
-          <a href="enam/index.html">Abrir ENAM</a>
-          <span>Residentado · estructura preparada</span>
-        </div>
+      <div class="catalogo-areas" aria-label="Formación fuera de la malla de pregrado">
+        <section class="catalogo-area" id="especialidades" aria-labelledby="titulo-especialidades">
+          <div class="cabecera-seccion">
+            <span>FORMACIÓN ESPECIALIZADA</span>
+            <h2 id="titulo-especialidades">Especialidades</h2>
+            <p>Cursos especializados independientes de las 64 asignaturas del Plan de Estudios 2019. Las especialidades que forman parte de una asignatura madre se encuentran enlazadas desde su semestre.</p>
+          </div>
+          <div class="catalogo-area__grid">
+            <a href="traumatologia/index.html"><strong>Traumatología y Ortopedia</strong><span>Abrir curso especializado</span></a>
+            <a href="cirugia-pediatrica/index.html"><strong>Cirugía Pediátrica</strong><span>Abrir curso especializado</span></a>
+            <a href="cirugia-batimix/index.html"><strong>Cirugía BATIMIX</strong><span>Abrir programa especializado</span></a>
+          </div>
+          <p class="catalogo-area__nota">Residentado médico: área de preparación avanzada en desarrollo, diferenciada del plan de pregrado.</p>
+        </section>
+        <section class="catalogo-area" id="preparacion-enam" aria-labelledby="titulo-enam">
+          <div class="cabecera-seccion">
+            <span>PREPARACIÓN PARA EXÁMENES</span>
+            <h2 id="titulo-enam">ENAM</h2>
+            <p>Preguntas, simulacros y actividades específicas del Examen Nacional de Medicina, fuera de la malla universitaria.</p>
+          </div>
+          <div class="catalogo-area__grid"><a href="enam/index.html"><strong>Preparación ENAM</strong><span>Abrir el portal ENAM</span></a></div>
+        </section>
+        <section class="catalogo-area" id="complementos" aria-labelledby="titulo-complementos">
+          <div class="cabecera-seccion">
+            <span>APOYO AL APRENDIZAJE</span>
+            <h2 id="titulo-complementos">Complementos</h2>
+            <p>Herramientas y materiales transversales que no constituyen asignaturas independientes de la malla.</p>
+          </div>
+          <div class="catalogo-area__grid"><a href="anatomia-3d/index.html"><strong>Atlas de Anatomía 3D</strong><span>Recurso interactivo de apoyo a Anatomía Humana</span></a></div>
+        </section>
       </div>
     </section>
 
