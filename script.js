@@ -131,13 +131,23 @@
 
       const yearHead = document.createElement("summary");
       yearHead.className = "curriculum-year__head";
+      const totalYear = visibles.reduce((n, b) => n + b.cursos.length, 0);
+      const totalCredits = visibles.reduce((n, b) => n + b.creditos, 0);
+      const semesterLabels = visibles.map(b => b.semestre).join(" y ");
       yearHead.innerHTML = `
         <div class="curriculum-year__title">
-          <span>PREGRADO</span>
-          <h3>${ordinalAnio(year)}</h3>
+          <span class="curriculum-year__icon" aria-hidden="true"></span>
+          <div class="curriculum-year__name">
+            <span>FORMACIÓN MÉDICA</span>
+            <h3>${ordinalAnio(year)}</h3>
+          </div>
+        </div>
+        <div class="curriculum-year__facts">
+          <span class="curriculum-year__fact"><small>SEMESTRES</small><strong>${semesterLabels}</strong></span>
+          <span class="curriculum-year__fact"><small>CRÉDITOS</small><strong>${totalCredits}</strong></span>
         </div>
         <div class="curriculum-year__meta">
-          <b>${visibles.reduce((n,b)=>n+b.cursos.length,0)} asignaturas</b>
+          <b>${totalYear} asignaturas</b>
           <span class="curriculum-chevron" aria-hidden="true">⌄</span>
         </div>
       `;
