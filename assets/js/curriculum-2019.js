@@ -62,7 +62,8 @@ globalThis.BADBEAR_CURRICULUM_LINKS = {
   "102376": { href:"patologia-clinica/index.html", etiqueta:"Abrir Patología Clínica" },
   "102378": { href:"cirugia-general/index.html", etiqueta:"Abrir Cirugía General" },
   "102381": { href:"cirugia-general/index.html", etiqueta:"Abrir Cirugía General" },
-  "102380": { href:"tesis-1/index.html", etiqueta:"Abrir Tesis I" }
+  "102380": { href:"tesis-1/index.html", etiqueta:"Abrir Tesis I" },
+  "102385": { href:"medicina-interna/index.html", etiqueta:"Abrir Medicina Interna" }
 };
 
 globalThis.BADBEAR_CURRICULUM_SUBAREAS = {
@@ -70,7 +71,8 @@ globalThis.BADBEAR_CURRICULUM_SUBAREAS = {
     { nombre:"Cardiovascular", href:"cardiologia/index.html" },
     { nombre:"Respiratoria", href:"neumologia/index.html" },
     { nombre:"Gastrointestinal", href:"gastroenterologia/index.html" },
-    { nombre:"Renal", href:"nefrologia/index.html" }
+    { nombre:"Renal", href:"nefrologia/index.html" },
+    { nombre:"Neurológica", href:"neurologia/index.html" }
   ],
   "102375": [
     { nombre:"Cardiología", href:"cardiologia/index.html" },
