@@ -66,25 +66,40 @@ globalThis.BADBEAR_CURRICULUM_LINKS = {
   "102385": { href:"medicina-interna/index.html", etiqueta:"Abrir Medicina Interna" }
 };
 
+// Clasificación académica interna de BADBEAR.MED.
+// Las asignaturas, códigos y créditos anteriores provienen del Plan UNFV 2019.
+// Estas subáreas son rutas pedagógicas internas: NO constituyen nuevas asignaturas oficiales.
+// Los enlaces llevan a portales de apoyo general, sin afirmar que su contenido esté
+// ya segmentado por semestre o que exista una lección particular publicada.
 globalThis.BADBEAR_CURRICULUM_SUBAREAS = {
   "102372": [
-    { nombre:"Cardiovascular", href:"cardiologia/index.html" },
-    { nombre:"Respiratoria", href:"neumologia/index.html" },
-    { nombre:"Gastrointestinal", href:"gastroenterologia/index.html" },
-    { nombre:"Renal", href:"nefrologia/index.html" },
-    { nombre:"Neurológica", href:"neurologia/index.html" }
+    { nombre:"Semiología cardiovascular", enfoque:"Anamnesis, síntomas y signos del aparato cardiovascular.", href:"cardiologia/index.html" },
+    { nombre:"Semiología respiratoria", enfoque:"Interrogatorio y exploración clínica respiratoria.", href:"neumologia/index.html" },
+    { nombre:"Semiología gastrointestinal", enfoque:"Síntomas y exploración del aparato digestivo.", href:"gastroenterologia/index.html" },
+    { nombre:"Semiología renal", enfoque:"Síntomas urinarios, edema y exploración renal.", href:"nefrologia/index.html" },
+    { nombre:"Semiología neurológica", enfoque:"Historia y examen neurológico.", href:"neurologia/index.html" },
+    { nombre:"Semiología dermatológica", enfoque:"Descripción y reconocimiento de lesiones cutáneas.", href:"dermatologia/estudio.html?page=index.html" },
+    { nombre:"Semiología osteomuscular", enfoque:"Anamnesis y exploración musculoesquelética.", href:"traumatologia/index.html" }
   ],
   "102375": [
-    { nombre:"Cardiología", href:"cardiologia/index.html" },
-    { nombre:"Neumología", href:"neumologia/index.html" },
-    { nombre:"Gastroenterología", href:"gastroenterologia/index.html" },
-    { nombre:"Endocrinología" },
-    { nombre:"Nefrología", href:"nefrologia/index.html" }
+    { nombre:"Cardiología", enfoque:"Diagnóstico y abordaje clínico cardiovascular.", href:"cardiologia/index.html" },
+    { nombre:"Neumología", enfoque:"Enfermedades respiratorias: diagnóstico y manejo.", href:"neumologia/index.html" },
+    { nombre:"Gastroenterología", enfoque:"Patología del aparato digestivo y hepatobiliar.", href:"gastroenterologia/index.html" },
+    { nombre:"Endocrinología", enfoque:"Patología endocrina y metabólica; portal propio pendiente." },
+    { nombre:"Nefrología", enfoque:"Patología renal, hidroelectrolítica y ácido-base.", href:"nefrologia/index.html" }
   ],
   "102379": [
-    { nombre:"Infectología", href:"infectologia/index.html" },
-    { nombre:"Dermatología", href:"dermatologia/estudio.html?page=index.html" },
-    { nombre:"Neurología", href:"neurologia/index.html" },
-    { nombre:"Psiquiatría", href:"psiquiatria/index.html" }
+    { nombre:"Infectología", enfoque:"Síndromes infecciosos y terapéutica antimicrobiana.", href:"infectologia/index.html" },
+    { nombre:"Dermatología", enfoque:"Dermatosis, infecciones cutáneas y diagnóstico clínico.", href:"dermatologia/estudio.html?page=index.html" },
+    { nombre:"Neurología", enfoque:"Síndromes neurológicos y enfermedades del sistema nervioso.", href:"neurologia/index.html" },
+    { nombre:"Psiquiatría", enfoque:"Trastornos mentales, diagnóstico y tratamiento.", href:"psiquiatria/index.html" }
+  ],
+  "102378": [
+    { nombre:"Fundamentos de cirugía y perioperatorio", enfoque:"Valoración preoperatoria, asepsia y principios quirúrgicos.", href:"cirugia-general/index.html" },
+    { nombre:"Abdomen agudo y patología quirúrgica general", enfoque:"Evaluación clínica y bases del manejo quirúrgico.", href:"cirugia-general/index.html" }
+  ],
+  "102381": [
+    { nombre:"Cirugía general aplicada", enfoque:"Patología quirúrgica y resolución de casos clínicos.", href:"cirugia-general/index.html" },
+    { nombre:"Trauma y urgencias quirúrgicas", enfoque:"Abordaje inicial y decisiones quirúrgicas.", href:"cirugia-general/index.html" }
   ]
 };
