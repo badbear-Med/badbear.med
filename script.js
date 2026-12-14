@@ -23,7 +23,8 @@
     const el = item.href ? document.createElement("a") : document.createElement("span");
     el.className = "curriculum-subarea";
     el.textContent = item.nombre;
-    if (item.href) el.href = item.href;
+    if (item.href) { el.href = item.href; el.title = "Abrir portal general de apoyo: " + item.nombre; }
+    else el.title = "Área académica interna; portal propio pendiente";
     return el;
   }
 
@@ -31,7 +32,7 @@
     const card = document.createElement("article");
     card.className = "curriculum-course";
     card.dataset.search = normalizar(
-      [curso.nombre, curso.codigo, ...(curso.subareas || []), ...(subareas[curso.codigo] || []).map(x => x.nombre)].join(" ")
+      [curso.nombre, curso.codigo, ...(curso.subareas || []), ...(subareas[curso.codigo] || []).flatMap(x => [x.nombre, x.enfoque || ""])].join(" ")
     );
 
     const top = document.createElement("div");
@@ -70,6 +71,12 @@
       box.className = "curriculum-subareas";
       areas.forEach((item) => box.appendChild(crearSubarea(item)));
       card.appendChild(box);
+      if (["102372", "102375", "102379", "102378", "102381"].includes(curso.codigo)) {
+        const note = document.createElement("p");
+        note.className = "curriculum-course__meta";
+        note.textContent = "Subáreas internas · portales generales de apoyo";
+        card.appendChild(note);
+      }
     }
 
     const portal = links[curso.codigo];
@@ -105,7 +112,7 @@
         cursos: bloque.cursos.filter((curso) => {
           const areas = subareas[curso.codigo] || [];
           return !q || normalizar(
-            [curso.nombre, curso.codigo, ...(curso.subareas || []), ...areas.map(a => a.nombre)].join(" ")
+            [curso.nombre, curso.codigo, ...(curso.subareas || []), ...areas.flatMap(a => [a.nombre, a.enfoque || ""])].join(" ")
           ).includes(q);
         })
       })).filter((b) => b.cursos.length);
