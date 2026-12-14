@@ -2,6 +2,24 @@
 <html lang="es">
 <head>
   <meta charset="utf-8">
+  <script>
+    // Los enlaces históricos del reproductor no deben encapsular el catálogo médico.
+    (function () {
+      const raw = new URLSearchParams(location.search).get("page");
+      if (!raw) return;
+      try {
+        const page = new URL(raw, location.href);
+        if (page.origin !== location.origin) return;
+        const file = page.pathname.split("/").pop();
+        if (file !== "badbear-med.html" && file !== "badbear-med-academico.html" && file !== "asignatura-2019.html") return;
+        const dest = new URL(file === "badbear-med-academico.html" ? "badbear-med.html" : file, new URL(".", location.href));
+        if (file === "asignatura-2019.html") dest.search = page.search;
+        else dest.searchParams.set("revision", "catalogo-publico-20261214");
+        dest.hash = page.hash;
+        location.replace(dest.href);
+      } catch (_) {}
+    })();
+  </script>
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>WAJOMEA.GROUP</title>
   <meta name="description" content="Portal persistente de WAJOMEA.GROUP con reproductor global badbear.music.">
