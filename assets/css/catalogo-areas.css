@@ -1,0 +1,11 @@
+/* Áreas de BADBEAR.MED fuera del Plan de Estudios 2019. */
+.catalogo-areas { display:grid; gap:clamp(1.5rem,3vw,3rem); margin:2.5rem auto 1rem; max-width:1200px; }
+.catalogo-area { padding:clamp(1rem,2.5vw,2rem); border:1px solid rgba(125,145,170,.24); border-radius:20px; background:rgba(125,145,170,.06); }
+.catalogo-area .cabecera-seccion { margin-bottom:1.25rem; }
+.catalogo-area__grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr)); gap:1rem; }
+.catalogo-area__grid a { display:flex; flex-direction:column; gap:.55rem; min-height:100px; padding:1.2rem; border-radius:14px; border:1px solid rgba(125,145,170,.3); background:var(--surface,#fff); color:var(--text,#172338); text-decoration:none; }
+.catalogo-area__grid a:hover,.catalogo-area__grid a:focus-visible { border-color:#1676bd; outline-offset:3px; }
+.catalogo-area__grid strong { font-size:1.03rem; }
+.catalogo-area__grid span,.catalogo-area__nota { font-size:.91rem; line-height:1.5; opacity:.8; }
+.catalogo-area__nota { margin:1rem 0 0; }
+@media (prefers-color-scheme:dark) { .catalogo-area__grid a { background:#172238; color:#f4f7ff; } }

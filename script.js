@@ -23,7 +23,8 @@
     const el = item.href ? document.createElement("a") : document.createElement("span");
     el.className = "curriculum-subarea";
     el.textContent = item.nombre;
-    if (item.href) el.href = item.href;
+    if (item.href) { el.href = item.href; el.title = "Abrir portal general de apoyo: " + item.nombre; }
+    else el.title = "Área académica interna; portal propio pendiente";
     return el;
   }
 
@@ -31,7 +32,7 @@
     const card = document.createElement("article");
     card.className = "curriculum-course";
     card.dataset.search = normalizar(
-      [curso.nombre, curso.codigo, ...(curso.subareas || []), ...(subareas[curso.codigo] || []).map(x => x.nombre)].join(" ")
+      [curso.nombre, curso.codigo, ...(curso.subareas || []), ...(subareas[curso.codigo] || []).flatMap(x => [x.nombre, x.enfoque || ""])].join(" ")
     );
 
     const top = document.createElement("div");
@@ -56,25 +57,44 @@
 
     card.append(top, title, meta);
 
+    // Primero, mostrar los accesos a los cursos reales, sin modificar sus aplicaciones.
+    // La ficha de asignatura es solo un índice curricular adicional.
     const areas = subareas[curso.codigo] || (curso.subareas || []).map(nombre => ({ nombre }));
+    const portal = links[curso.codigo];
+    if (portal) {
+      const a = document.createElement("a");
+      a.className = "curriculum-open curriculum-open--original";
+      a.href = portal.href;
+      a.textContent = portal.etiqueta || "Abrir curso existente";
+      a.title = "Abrir el curso original con todos sus contenidos";
+      card.appendChild(a);
+    }
+
     if (areas.length) {
       const box = document.createElement("div");
       box.className = "curriculum-subareas";
       areas.forEach((item) => box.appendChild(crearSubarea(item)));
       card.appendChild(box);
+      if (["102372", "102375", "102379", "102378", "102381"].includes(curso.codigo)) {
+        const note = document.createElement("p");
+        note.className = "curriculum-course__meta";
+        note.textContent = "Accesos a los portales originales · contenido conservado";
+        card.appendChild(note);
+      }
     }
 
-    const portal = links[curso.codigo];
-    if (portal) {
-      const a = document.createElement("a");
-      a.className = "curriculum-open";
-      a.href = portal.href;
-      a.textContent = portal.etiqueta || "Abrir portal";
-      card.appendChild(a);
-    } else {
+    // Las 64 asignaturas conservan su ficha de organización curricular.
+    const ficha = document.createElement("a");
+    ficha.className = "curriculum-open curriculum-open--ficha";
+    ficha.href = "asignatura-2019.html?codigo=" + encodeURIComponent(curso.codigo);
+    ficha.textContent = "Ver ficha académica";
+    card.appendChild(ficha);
+
+    // No anunciar como inexistente un curso que ya tiene un portal o subáreas enlazadas.
+    if (!portal && !areas.some(area => area.href)) {
       const pending = document.createElement("span");
       pending.className = "curriculum-pending";
-      pending.textContent = "Sección preparada · materiales después";
+      pending.textContent = "Materiales por incorporar";
       card.appendChild(pending);
     }
 
@@ -97,7 +117,7 @@
         cursos: bloque.cursos.filter((curso) => {
           const areas = subareas[curso.codigo] || [];
           return !q || normalizar(
-            [curso.nombre, curso.codigo, ...(curso.subareas || []), ...areas.map(a => a.nombre)].join(" ")
+            [curso.nombre, curso.codigo, ...(curso.subareas || []), ...areas.flatMap(a => [a.nombre, a.enfoque || ""])].join(" ")
           ).includes(q);
         })
       })).filter((b) => b.cursos.length);
