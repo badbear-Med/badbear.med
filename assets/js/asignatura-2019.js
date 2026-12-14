@@ -13,14 +13,14 @@
     return node;
   };
   if (!match) {
-    root.replaceChildren(el("h1", "", "Asignatura no encontrada"), el("p", "", "El código no corresponde a una asignatura registrada en el Plan de Estudios 2019."));
+    root.replaceChildren(el("h1", "", "Asignatura no encontrada"), el("p", "", "El código no corresponde a una asignatura del catálogo de BADBEAR.MED."));
     return;
   }
   document.title = match.nombre + " | BADBEAR.MED";
   const hero = el("section", "hero");
   hero.append(el("p", "eyebrow", `PREGRADO · ${match.anio}.º AÑO · SEMESTRE ${match.semestre}`));
   hero.append(el("h1", "", match.nombre));
-  hero.append(el("p", "metadata", `Código UNFV: ${match.codigo} · ${match.creditos} créditos · Plan 2019`));
+  hero.append(el("p", "metadata", `Código de asignatura: ${match.codigo} · ${match.creditos} créditos`));
   const info = el("section", "info");
   info.append(el("h2", "", "Espacio académico de la asignatura"));
   info.append(el("p", "", "Esta ficha está preparada para incorporar progresivamente los contenidos de la asignatura. Los apartados sin contenido publicado se identifican como pendientes; no se muestran archivos ficticios."));
