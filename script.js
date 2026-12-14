@@ -56,6 +56,14 @@
 
     card.append(top, title, meta);
 
+    // Cada una de las 64 asignaturas dispone de su propia ficha académica,
+    // aun cuando el portal especializado todavía no esté desarrollado.
+    const ficha = document.createElement("a");
+    ficha.className = "curriculum-open curriculum-open--ficha";
+    ficha.href = "asignatura-2019.html?codigo=" + encodeURIComponent(curso.codigo);
+    ficha.textContent = "Abrir asignatura";
+    card.appendChild(ficha);
+
     const areas = subareas[curso.codigo] || (curso.subareas || []).map(nombre => ({ nombre }));
     if (areas.length) {
       const box = document.createElement("div");
