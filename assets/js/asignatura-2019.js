@@ -28,7 +28,8 @@
   const areas = subareas[match.codigo] || (match.subareas || []).map(nombre => ({nombre}));
   if (areas.length || available) {
     const linked = el("section", "linked");
-    linked.append(el("h2", "", "Portales y áreas relacionados"));
+    linked.append(el("h2", "", "Subáreas y portales de apoyo"));
+    linked.append(el("p", "", "Las subáreas son una organización pedagógica interna de BADBEAR.MED. Los enlaces llevan a portales generales de especialidad; no representan asignaturas universitarias adicionales."));
     const list = el("div", "linked-grid");
     if (available) {
       const a = el("a", "linked-card", available.etiqueta || "Abrir portal del curso");
@@ -36,9 +37,16 @@
       list.append(a);
     }
     for (const area of areas) {
-      const item = el(area.href ? "a" : "div", "linked-card", area.nombre);
-      if (area.href) item.href = area.href;
-      else item.append(el("small", "", "Sección pendiente de desarrollo"));
+      const item = el("article", "linked-card linked-card--area");
+      item.append(el("h3", "", area.nombre));
+      if (area.enfoque) item.append(el("p", "area-focus", area.enfoque));
+      if (area.href) {
+        const a = el("a", "area-portal-link", "Abrir portal de apoyo");
+        a.href = area.href;
+        item.append(a);
+      } else {
+        item.append(el("p", "pending", "Portal especializado pendiente"));
+      }
       list.append(item);
     }
     linked.append(list);
