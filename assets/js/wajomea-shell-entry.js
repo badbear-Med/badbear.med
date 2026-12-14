@@ -21,6 +21,8 @@
     const base = new URL(".", location.href);
     if (!target.pathname.startsWith(base.pathname)) return;
     if (target.pathname.endsWith("/app.html")) return;
+    // La malla de BADBEAR.MED debe abrirse directamente como vista pública.
+    if (/(?:\/badbear-med(?:-academico)?\.html|\/asignatura-2019\.html)$/.test(target.pathname)) return;
 
     event.preventDefault();
 
