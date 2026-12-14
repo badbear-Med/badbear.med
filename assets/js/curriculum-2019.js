@@ -95,11 +95,13 @@ globalThis.BADBEAR_CURRICULUM_SUBAREAS = {
     { nombre:"Psiquiatría", enfoque:"Trastornos mentales, diagnóstico y tratamiento.", href:"psiquiatria/index.html" }
   ],
   "102378": [
-    { nombre:"Fundamentos de cirugía y perioperatorio", enfoque:"Valoración preoperatoria, asepsia y principios quirúrgicos.", href:"cirugia-general/index.html" },
-    { nombre:"Abdomen agudo y patología quirúrgica general", enfoque:"Evaluación clínica y bases del manejo quirúrgico.", href:"cirugia-general/index.html" }
+    { nombre:"Cirugía General", enfoque:"Cirugía, fundamentos perioperatorios y patología quirúrgica.", href:"cirugia-general/index.html" },
+    { nombre:"Traumatología y Ortopedia", enfoque:"Traumatismos, lesiones osteoarticulares y abordaje ortopédico.", href:"traumatologia/index.html" },
+    { nombre:"Cirugía BATIMIX", enfoque:"Programa quirúrgico especializado BATIMIX.", href:"cirugia-batimix/index.html" }
   ],
   "102381": [
-    { nombre:"Cirugía general aplicada", enfoque:"Patología quirúrgica y resolución de casos clínicos.", href:"cirugia-general/index.html" },
-    { nombre:"Trauma y urgencias quirúrgicas", enfoque:"Abordaje inicial y decisiones quirúrgicas.", href:"cirugia-general/index.html" }
+    { nombre:"Cirugía General", enfoque:"Patología quirúrgica, toma de decisiones y urgencias quirúrgicas.", href:"cirugia-general/index.html" },
+    { nombre:"Traumatología y Ortopedia", enfoque:"Trauma y patología musculoesquelética.", href:"traumatologia/index.html" },
+    { nombre:"Cirugía BATIMIX", enfoque:"Programa quirúrgico especializado BATIMIX.", href:"cirugia-batimix/index.html" }
   ]
 };
