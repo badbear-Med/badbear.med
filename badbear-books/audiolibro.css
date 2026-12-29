@@ -17,3 +17,6 @@
   .audio-preview{font-size:16px!important;line-height:1.65!important}
   .audiobook output{font-size:13px!important;line-height:1.55!important}
 }
+
+/* Acceso a la prueba de voz en pantallas táctiles */
+@media(max-width:760px){.audio-buttons #audio-test{flex:1 1 100%!important;min-height:50px!important;background:#fff4e6!important;color:#774300!important;border-color:#e8bf88!important;font-size:15px!important}}
