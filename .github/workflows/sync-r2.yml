@@ -1,0 +1,70 @@
+name: Sync selected files to Cloudflare R2
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'r2-sync/**'
+      - '.github/workflows/sync-r2.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sync-r2-main
+  cancel-in-progress: false
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    env:
+      R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+      R2_BUCKET_NAME: ${{ secrets.R2_BUCKET_NAME }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate configuration
+        shell: bash
+        run: |
+          set -euo pipefail
+          for key in R2_ACCESS_KEY_ID R2_SECRET_ACCESS_KEY R2_ENDPOINT R2_BUCKET_NAME; do
+            if [[ -z "${!key}" ]]; then
+              echo "::error::Missing GitHub Actions secret: $key"
+              exit 1
+            fi
+          done
+          case "$R2_ENDPOINT" in
+            https://*.r2.cloudflarestorage.com) ;;
+            *) echo "::error::R2_ENDPOINT must be an HTTPS Cloudflare R2 S3 API endpoint"; exit 1;;
+          esac
+          if [[ ! -d r2-sync ]]; then
+            echo "::error::Create r2-sync/ and add files to sync before running this workflow."
+            exit 1
+          fi
+          if [[ -z "$(find r2-sync -type f -print -quit)" ]]; then
+            echo "::error::r2-sync/ has no files to upload."
+            exit 1
+          fi
+
+      - name: Install AWS CLI
+        run: |
+          python -m pip install --user --disable-pip-version-check awscli
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Upload selected files only (never delete remote objects)
+        shell: bash
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+          AWS_EC2_METADATA_DISABLED: "true"
+        run: |
+          set -euo pipefail
+          aws s3 sync ./r2-sync/ "s3://${R2_BUCKET_NAME}/" \
+            --endpoint-url "$R2_ENDPOINT" \
+            --no-progress \
+            --only-show-errors
