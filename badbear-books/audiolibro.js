@@ -24,9 +24,9 @@
       const endpoint = window.BADBEAR_BOOKS_MP3_ENDPOINT;
       if (typeof endpoint !== 'string' || !endpoint.startsWith('/')) return;
       const bookId = document.body.dataset.book || location.pathname.split('/').filter(Boolean).slice(-2)[0];
-      const chapterId = location.pathname.split('/').pop()?.replace(/\\.html$/i, '') || '';
+      const chapterId = location.pathname.split('/').pop()?.replace(/[.]html$/i, '') || '';
       if (!/^(wajomeismo-puro|wajomeismo-masculino)$/.test(bookId) ||
-          !/^(capitulo-\\d+|prologo|apertura|epilogo)$/.test(chapterId)) return;
+          !/^(capitulo-[0-9]+|prologo|apertura|epilogo)$/.test(chapterId)) return;
       const section = document.createElement('section');
       section.className = 'recorded-audiobook';
       section.innerHTML = '<h3>Audiolibro MP3</h3><p>Audio grabado para escuchar con la pantalla bloqueada (según dispositivo).</p><audio controls preload="none"></audio><output role="status" aria-live="polite"></output>';
