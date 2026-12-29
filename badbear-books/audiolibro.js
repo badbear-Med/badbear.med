@@ -17,6 +17,59 @@
       <div class="audio-navigation"><button type="button" id="audio-prev" aria-label="Fragmento anterior">Fragmento anterior</button><label for="audio-seek">Posición de escucha<input type="range" id="audio-seek" min="0" max="0" value="0" step="1"></label><button type="button" id="audio-next" aria-label="Fragmento siguiente">Fragmento siguiente</button></div>
       <output id="audio-status" role="status" aria-live="polite">Elige el contenido y pulsa Escuchar capítulo.</output><p id="audio-preview" class="audio-preview"></p><p class="audio-note">La voz depende de las opciones de tu dispositivo. Mantén esta página abierta durante la escucha. El punto de escucha se guarda en este navegador.</p>`;
     tools.insertAdjacentElement('afterend', panel);
+    // MP3 real para reproducción móvil en segundo plano. La ruta se configura
+    // únicamente cuando el backend autenticado de R2 esté operativo.
+    // No se crean enlaces públicos a objetos del bucket privado.
+    function setupRecordedAudio() {
+      const endpoint = window.BADBEAR_BOOKS_MP3_ENDPOINT;
+      if (typeof endpoint !== 'string' || !endpoint.startsWith('/')) return;
+      const bookId = document.body.dataset.book || location.pathname.split('/').filter(Boolean).slice(-2)[0];
+      const chapterId = location.pathname.split('/').pop()?.replace(/\\.html$/i, '') || '';
+      if (!/^(wajomeismo-puro|wajomeismo-masculino)$/.test(bookId) ||
+          !/^(capitulo-\\d+|prologo|apertura|epilogo)$/.test(chapterId)) return;
+      const section = document.createElement('section');
+      section.className = 'recorded-audiobook';
+      section.innerHTML = '<h3>Audiolibro MP3</h3><p>Audio grabado para escuchar con la pantalla bloqueada (según dispositivo).</p><audio controls preload="none"></audio><output role="status" aria-live="polite"></output>';
+      const player = section.querySelector('audio');
+      const feedback = section.querySelector('output');
+      const scopeSelect = panel.querySelector('#audio-scope');
+      const urlForScope = () => {
+        const url = new URL(endpoint, location.origin);
+        url.searchParams.set('book', bookId);
+        url.searchParams.set('chapter', chapterId);
+        url.searchParams.set('scope', scopeSelect.value);
+        return url.href;
+      };
+      function updateTrack() {
+        const wasPlaying = !player.paused;
+        player.pause();
+        player.src = urlForScope();
+        player.load();
+        feedback.textContent = 'Audio MP3 listo para reproducir.';
+        if (wasPlaying) feedback.textContent = 'Seleccionaste otra versión. Pulsa Reproducir.';
+      }
+      player.addEventListener('error', () => {
+        feedback.textContent = 'El archivo MP3 no está disponible o tu sesión ha caducado. Revisa el acceso a la biblioteca.';
+      });
+      player.addEventListener('play', () => {
+        try { window.speechSynthesis?.cancel(); } catch (_) {}
+        if ('mediaSession' in navigator && typeof MediaMetadata !== 'undefined') {
+          navigator.mediaSession.metadata = new MediaMetadata({
+            title: document.querySelector('.chapter h1')?.textContent || 'BADBEAR.BOOKS',
+            artist: 'BADBEAR.BOOKS',
+            album: bookId
+          });
+        }
+      });
+      scopeSelect.addEventListener('change', updateTrack);
+      document.addEventListener('click', event => {
+        if (event.target.closest?.('#books-close-access')) player.pause();
+      });
+      panel.insertAdjacentElement('beforebegin', section);
+      updateTrack();
+    }
+    setupRecordedAudio();
+
     const $ = id => panel.querySelector('#' + id);
     const play = $('audio-play'), pause = $('audio-pause'), stop = $('audio-stop'), test = $('audio-test');
     const scope = $('audio-scope'), voice = $('audio-voice'), rate = $('audio-rate');
