@@ -10,6 +10,11 @@
       try {
         const page = new URL(raw, location.href);
         if (page.origin !== location.origin) return;
+        // Abrir BADBEAR.BOOKS fuera del iframe: mejora la síntesis de voz móvil.
+        if (page.pathname.includes("/badbear-books/")) {
+          location.replace(page.href);
+          return;
+        }
         const file = page.pathname.split("/").pop();
         if (file !== "badbear-med.html" && file !== "badbear-med-academico.html" && file !== "asignatura-2019.html") return;
         const dest = new URL(file === "badbear-med-academico.html" ? "badbear-med.html" : file, new URL(".", location.href));
