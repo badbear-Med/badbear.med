@@ -95,6 +95,31 @@ window.BADBEAR_MUSIC_CATALOG = (() => {
         "id": "no-me-acostumbro-sin-ti",
         "title": "No me acostumbro sin ti",
         "src": "audios/badbear.cumbia/NO ME ACOSTUMBRO SIN TI-q.mp3"
+      },
+      {
+        "id": "badbear-cumbia-en-el-camino-aprendi",
+        "title": "En el camino aprendí",
+        "src": "audios/badbear.cumbia/En el camino aprendí.mp3"
+      },
+      {
+        "id": "badbear-cumbia-no-me-acostumbro-sin-ti",
+        "title": "NO ME ACOSTUMBRO SIN TI",
+        "src": "audios/badbear.cumbia/NO ME ACOSTUMBRO SIN TI.mp3"
+      },
+      {
+        "id": "badbear-cumbia-cuando-vuelvas",
+        "title": "cuando vuelvas",
+        "src": "audios/badbear.cumbia/cuando vuelvas.mp3"
+      },
+      {
+        "id": "badbear-cumbia-donde-quedo-nuestro-amor",
+        "title": "donde quedo nuestro amor",
+        "src": "audios/badbear.cumbia/donde quedo nuestro amor.mp3"
+      },
+      {
+        "id": "badbear-cumbia-todavia-te-espero",
+        "title": "todavia te espero",
+        "src": "audios/badbear.cumbia/todavia te espero.mp3"
       }
     ]
   },
@@ -174,6 +199,16 @@ window.BADBEAR_MUSIC_CATALOG = (() => {
         "id": "urban-ya-no-me-busques",
         "title": "Ya no me busques",
         "src": "audios/badbear.urban/ya no me busques.mp3"
+      },
+      {
+        "id": "badbear-urban-me-retiro",
+        "title": "Me Retiro",
+        "src": "audios/badbear.urban/Me Retiro.mp3"
+      },
+      {
+        "id": "badbear-urban-ya-no-te-escribo",
+        "title": "YA NO TE ESCRIBO",
+        "src": "audios/badbear.urban/YA NO TE ESCRIBO.mp3"
       }
     ]
   },
@@ -323,6 +358,33 @@ window.BADBEAR_MUSIC_CATALOG = (() => {
         "id": "variada-yo-no-creia-en-nada-mp3",
         "title": "Yo no creía en nada",
         "src": "audios/musica variada/yo no creia en nada.mp3"
+      }
+    ]
+  },
+  {
+    "id": "badbear-valada",
+    "name": "Badbear Balada",
+    "accent": "orange",
+    "tracks": [
+      {
+        "id": "badbear-valada-te-extrano-pero-ya-no",
+        "title": "TE EXTRAÑO PERO YA NO",
+        "src": "audios/badbear.valada/TE EXTRAÑO PERO YA NO.mp3"
+      },
+      {
+        "id": "badbear-valada-te-suelto-pero-te-ame",
+        "title": "TE SUELTO PERO TE AME",
+        "src": "audios/badbear.valada/TE SUELTO PERO TE AME.mp3"
+      },
+      {
+        "id": "badbear-valada-ando-frio",
+        "title": "ando frio",
+        "src": "audios/badbear.valada/ando frio.mp3"
+      },
+      {
+        "id": "badbear-valada-sanar",
+        "title": "sanar",
+        "src": "audios/badbear.valada/sanar.mp3"
       }
     ]
   }
