@@ -169,6 +169,11 @@ window.BADBEAR_MUSIC_CATALOG = (() => {
         "id": "urban-una-noche",
         "title": "Una noche",
         "src": "audios/badbear.urban/una noche.mp3"
+      },
+      {
+        "id": "urban-ya-no-me-busques",
+        "title": "Ya no me busques",
+        "src": "audios/badbear.urban/ya no me busques.mp3"
       }
     ]
   },
