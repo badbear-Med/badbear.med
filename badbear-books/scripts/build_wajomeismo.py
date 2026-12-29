@@ -62,8 +62,8 @@ def page(title,body,description,attrs=''):
 <link rel="stylesheet" href="../acceso.css?v=20261004-books-lock2">
 <script src="../acceso-config.js?v=20261004-books-lock2" defer></script>
 <script src="../acceso.js?v=20261004-books-lock2" defer></script>
-<link rel="stylesheet" href="../audiolibro.css?v=20261007-audio1">
-<script src="../audiolibro.js?v=20261007-audio1" defer></script>
+<link rel="stylesheet" href="../audiolibro.css?v=20261229-tts3">
+<script src="../audiolibro.js?v=20261229-tts3" defer></script>
 <script src="lector.js?v=20261004-books-lock2" defer></script></head><body {attrs}>
 <div id="books-access-loading" class="books-access-loading" role="status">Preparando el acceso a BADBEAR.BOOKS…</div>
 <noscript><p class="books-nojs">Activa JavaScript para verificar la clave de acceso a nuestra biblioteca.</p></noscript>
