@@ -155,7 +155,7 @@
     positionEl.textContent = (currentIndex + 1) + " de " + total;
     document.title = track.title + " | badbear.music";
 
-    audio.src = track.src;
+    audio.src = track.absoluteSrc || new URL(track.src, location.href).href;
     audio.load();
 
     renderPlaylist();
