@@ -5,7 +5,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-BOOKS = ("wajomeismo-puro", "wajomeismo-masculino")
+BOOKS = ("wajomeismo-puro", "wajomeismo-masculino", "wajomeismo-femenino")
 VOID = {"br", "img", "hr", "input", "meta", "link", "source", "wbr"}
 
 class Extractor(HTMLParser):
