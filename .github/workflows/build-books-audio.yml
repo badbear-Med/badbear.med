@@ -1,0 +1,67 @@
+name: Generate private BADBEAR.BOOKS audiobooks (MP3 -> R2)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'badbear-books/wajomeismo-puro/**'
+      - 'badbear-books/wajomeismo-masculino/**'
+      - 'badbear-books/scripts/generate_audiobooks.py'
+      - '.github/workflows/build-books-audio.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: badbear-books-audio
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+      R2_BUCKET_NAME: ${{ secrets.R2_BUCKET_NAME }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Ensure private R2 credentials exist
+        shell: bash
+        run: |
+          set -euo pipefail
+          for name in R2_ACCESS_KEY_ID R2_SECRET_ACCESS_KEY R2_ENDPOINT R2_BUCKET_NAME; do
+            if [[ -z "${!name}" ]]; then
+              echo "::error::Missing GitHub secret: $name"
+              exit 1
+            fi
+          done
+          case "$R2_ENDPOINT" in
+            https://*.r2.cloudflarestorage.com) ;;
+            *) echo "::error::Invalid Cloudflare R2 endpoint"; exit 1 ;;
+          esac
+
+      - name: Install offline Spanish synthesis and MP3 encoder
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y espeak-ng ffmpeg
+          python -m pip install --user --disable-pip-version-check awscli
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Generate complete audiobooks (original, growth, combined)
+        run: python badbear-books/scripts/generate_audiobooks.py --output "$RUNNER_TEMP/books-audio"
+
+      - name: Upload MP3s to private R2 bucket
+        shell: bash
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+          AWS_EC2_METADATA_DISABLED: "true"
+        run: |
+          set -euo pipefail
+          aws s3 sync "$RUNNER_TEMP/books-audio/" "s3://$R2_BUCKET_NAME/books-audio/" \
+            --endpoint-url "$R2_ENDPOINT" --no-progress --only-show-errors
+          echo "R2 upload complete. No public bucket access granted; no existing files deleted."
