@@ -21,6 +21,9 @@
     const base = new URL(".", location.href);
     if (!target.pathname.startsWith(base.pathname)) return;
     if (target.pathname.endsWith("/app.html")) return;
+    // BADBEAR.BOOKS requiere contexto superior para speechSynthesis en móviles.
+    // Navegar directamente: evita iframe del reproductor de música.
+    if (target.pathname.includes("/badbear-books/")) return;
     // La malla de BADBEAR.MED debe abrirse directamente como vista pública.
     if (/(?:\/badbear-med(?:-academico)?\.html|\/asignatura-2019\.html)$/.test(target.pathname)) return;
 
