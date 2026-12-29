@@ -13,12 +13,12 @@
     panel.setAttribute('aria-labelledby', 'audiobook-title');
     panel.innerHTML = `<div class="audio-heading"><div><p class="eyebrow">LEE O ESCUCHA · BADBEAR.BOOKS</p><h2 id="audiobook-title">Audiolibro</h2></div><span class="audio-badge">Lectura automática</span></div>
       <div class="audio-options"><label>Contenido<select id="audio-scope"><option value="original">Texto original</option><option value="all">Capítulo completo</option><option value="growth">Desarrollo y aplicación</option></select></label><label>Voz en español<select id="audio-voice"><option value="">Voz del dispositivo</option></select></label><label>Velocidad<select id="audio-rate"><option value="0.75">0,75×</option><option value="1" selected>1×</option><option value="1.25">1,25×</option><option value="1.5">1,5×</option></select></label></div>
-      <div class="audio-buttons"><button type="button" id="audio-play">▶ Escuchar capítulo</button><button type="button" id="audio-pause" disabled>Ⅱ Pausar</button><button type="button" id="audio-stop" disabled>■ Detener</button></div>
+      <div class="audio-buttons"><button type="button" id="audio-test">🔊 Probar voz</button><button type="button" id="audio-play">▶ Escuchar capítulo</button><button type="button" id="audio-pause" disabled>Ⅱ Pausar</button><button type="button" id="audio-stop" disabled>■ Detener</button></div>
       <div class="audio-navigation"><button type="button" id="audio-prev" aria-label="Fragmento anterior">Fragmento anterior</button><label for="audio-seek">Posición de escucha<input type="range" id="audio-seek" min="0" max="0" value="0" step="1"></label><button type="button" id="audio-next" aria-label="Fragmento siguiente">Fragmento siguiente</button></div>
       <output id="audio-status" role="status" aria-live="polite">Elige el contenido y pulsa Escuchar capítulo.</output><p id="audio-preview" class="audio-preview"></p><p class="audio-note">La voz depende de las opciones de tu dispositivo. Mantén esta página abierta durante la escucha. El punto de escucha se guarda en este navegador.</p>`;
     tools.insertAdjacentElement('afterend', panel);
     const $ = id => panel.querySelector('#' + id);
-    const play = $('audio-play'), pause = $('audio-pause'), stop = $('audio-stop');
+    const play = $('audio-play'), pause = $('audio-pause'), stop = $('audio-stop'), test = $('audio-test');
     const scope = $('audio-scope'), voice = $('audio-voice'), rate = $('audio-rate');
     const seek = $('audio-seek'), status = $('audio-status'), preview = $('audio-preview');
     const previous = $('audio-prev'), next = $('audio-next');
@@ -36,14 +36,16 @@
     const growth = article.querySelector('.chapter-expansion');
     if (!growth) scope.querySelector('[value="growth"]').remove();
     let chunks = [], index = 0, offset = 0, state = 'idle', generation = 0, utterance = null;
-    let voices = [];
+    let voices = [], started = false, startTimer = null;
     const saved = read(key);
     if (saved && ['original', 'all', 'growth'].includes(saved.scope) && (saved.scope !== 'growth' || growth)) scope.value = saved.scope;
     const savedRate = read('bb-audio-rate');
     if ([0.75, 1, 1.25, 1.5].includes(savedRate)) rate.value = String(savedRate);
     function loadVoices() {
       const selected = voice.value || read('bb-audio-voice') || '';
-      voices = synth.getVoices().filter(item => /^es(?:-|_|$)/i.test(item.lang));
+      const allVoices = synth.getVoices();
+      voices = allVoices.filter(item => /^es(?:-|_|$)/i.test(item.lang));
+      if (!voices.length) voices = allVoices;
       voice.replaceChildren();
       const base = document.createElement('option'); base.value = ''; base.textContent = voices.length ? 'Elegir automáticamente' : 'Español del dispositivo'; voice.appendChild(base);
       voices.forEach(item => { const option = document.createElement('option'); option.value = item.voiceURI; option.textContent = `${item.name} (${item.lang})`; voice.appendChild(option); });
@@ -81,11 +83,35 @@
       seek.setAttribute('aria-valuetext', `Fragmento ${index + 1} de ${chunks.length}`);
       status.textContent = `${message || (active ? 'Escuchando' : state === 'paused' ? 'En pausa' : 'Listo para escuchar')} · Fragmento ${index + 1} de ${chunks.length}`;
     }
-    function cancel() { generation++; try { synth.cancel(); } catch (_) {} utterance = null; }
+    function cancel() { generation++; clearTimeout(startTimer); startTimer = null; try { synth.cancel(); } catch (_) {} utterance = null; }
+    function activeVoice() {
+      loadVoices();
+      return voices.find(item => item.voiceURI === voice.value) || voices.find(item => item.localService && /^es(?:-|_|$)/i.test(item.lang)) || voices.find(item => item.default) || voices[0] || null;
+    }
+    function voiceWatchdog(token) {
+      clearTimeout(startTimer);
+      startTimer = setTimeout(() => {
+        if (token !== generation || started) return;
+        cancel(); state = 'paused';
+        render('No se inició la voz. Pulsa Probar voz y revisa las voces de texto a voz del teléfono.');
+      }, 7000);
+    }
+    function testVoice() {
+      cancel(); started = false; state = 'idle';
+      const token = ++generation;
+      const sample = new SpeechSynthesisUtterance('Prueba de voz de Badbear Books. Si escuchas este mensaje, el audio funciona.');
+      sample.lang = 'es-ES'; sample.rate = 1; sample.volume = 1; sample.voice = activeVoice();
+      sample.onstart = () => { if (token === generation) { started = true; clearTimeout(startTimer); startTimer = null; status.textContent = 'Prueba de voz iniciada. ¿Escuchas el mensaje?'; } };
+      sample.onend = () => { if (token === generation) { clearTimeout(startTimer); startTimer = null; status.textContent = 'Prueba terminada. Si no hubo sonido, revisa el volumen multimedia y la voz del sistema.'; } };
+      sample.onerror = event => { if (token === generation) { clearTimeout(startTimer); status.textContent = 'Error de voz: ' + (event.error || 'desconocido') + '. Revisa el servicio de síntesis de voz.'; } };
+      utterance = sample;
+      try { if (synth.paused) synth.resume(); synth.speak(sample); voiceWatchdog(token); }
+      catch (_) { status.textContent = 'El navegador no pudo iniciar la prueba de voz.'; }
+    }
     function speak() {
       if (!chunks.length) return;
       const token = ++generation;
-      state = 'playing';
+      state = 'playing'; started = false;
       // IMPORTANT: Safari/iOS and some Android TTS engines can abort or silence
       // the next utterance when cancel()+resume() is called immediately before speak().
       // Cancellation is performed only by explicit pause/stop/navigation actions.
@@ -93,8 +119,8 @@
       const start = offset;
       utterance = new window.SpeechSynthesisUtterance(chunks[index].slice(start));
       utterance.lang = 'es-ES'; utterance.rate = Number(rate.value); utterance.volume = 1;
-      utterance.voice = voices.find(item => item.voiceURI === voice.value) || voices.find(item => item.default) || voices[0] || null;
-      utterance.onstart = () => { if (token === generation) render('Reproduciendo voz en español'); };
+      utterance.voice = activeVoice();
+      utterance.onstart = () => { if (token === generation) { started = true; clearTimeout(startTimer); startTimer = null; render('Motor de voz iniciado'); } };
       utterance.onboundary = event => {
         if (token !== generation || state !== 'playing') return;
         if (event.name === 'word' && Number.isFinite(event.charIndex)) offset = Math.min(chunks[index].length - 1, start + event.charIndex);
@@ -102,17 +128,19 @@
       };
       utterance.onend = () => {
         if (token !== generation || state !== 'playing') return;
+        clearTimeout(startTimer); startTimer = null;
         if (index + 1 < chunks.length) { index++; offset = 0; remember(); speak(); }
         else { cancel(); state = 'idle'; index = 0; offset = 0; remember(); render('Lectura terminada'); }
       };
       utterance.onerror = event => {
         if (token !== generation) return;
+        clearTimeout(startTimer); startTimer = null;
         state = 'paused';
         const errors = {'not-allowed':'El navegador bloqueó el audio. Toca Reanudar.', 'audio-busy':'La salida de audio está ocupada. Intenta de nuevo.', 'language-unavailable':'No hay voz en español instalada. Elige una voz disponible en tu teléfono.', 'voice-unavailable':'La voz seleccionada no está disponible. Elige la voz del dispositivo.'};
         render(errors[event.error] || 'La lectura se interrumpió. Toca Reanudar o selecciona otra voz.');
       };
       render(); remember();
-      try { synth.speak(utterance); } catch (_) { state = 'paused'; render('No se pudo iniciar la voz. Elige otra voz e inténtalo'); }
+      try { synth.speak(utterance); voiceWatchdog(token); } catch (_) { state = 'paused'; render('No se pudo iniciar la voz. Elige otra voz e inténtalo'); }
     }
     function move(position) {
       const playing = state === 'playing'; cancel();
@@ -126,6 +154,7 @@
       if (Number.isInteger(saved.offset)) offset = Math.max(0, Math.min(chunks[index].length - 1, saved.offset));
     }
     render(saved && (index || offset) ? 'Punto de escucha recuperado' : undefined);
+    test.addEventListener('click', testVoice);
     play.addEventListener('click', () => {
       // Mantener la primera invocación dentro del gesto táctil del usuario.
       // Algunos navegadores móviles requieren una voz activada por un toque real.
