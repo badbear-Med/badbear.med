@@ -4,10 +4,10 @@
   let initialized = false;
   function initialize() {
     if (initialized) return;
-    initialized = true;
     const article = document.querySelector('.chapter');
     const tools = document.querySelector('.reader-tools');
     if (!article || !tools) return;
+    initialized = true;
     const panel = document.createElement('section');
     panel.id = 'audiolibro'; panel.className = 'audiobook';
     panel.setAttribute('aria-labelledby', 'audiobook-title');
@@ -54,7 +54,7 @@
       const words = text.replace(/\s+/g, ' ').trim().split(' ');
       const output = []; let current = '';
       for (const word of words) {
-        if (current && (current.length + word.length > 240 || (current.length > 110 && /[.!?…]$/.test(current)))) { output.push(current); current = ''; }
+        if (current && (current.length + word.length > 160 || (current.length > 110 && /[.!?…]$/.test(current)))) { output.push(current); current = ''; }
         current += (current ? ' ' : '') + word;
       }
       if (current.trim()) output.push(current.trim());
@@ -81,17 +81,20 @@
       seek.setAttribute('aria-valuetext', `Fragmento ${index + 1} de ${chunks.length}`);
       status.textContent = `${message || (active ? 'Escuchando' : state === 'paused' ? 'En pausa' : 'Listo para escuchar')} · Fragmento ${index + 1} de ${chunks.length}`;
     }
-    function cancel() { generation++; synth.cancel(); utterance = null; }
+    function cancel() { generation++; try { synth.cancel(); } catch (_) {} utterance = null; }
     function speak() {
       if (!chunks.length) return;
       const token = ++generation;
       state = 'playing';
-      // Cancel/restart makes pause portable even when native resume is unreliable.
-      synth.cancel(); synth.resume();
+      // IMPORTANT: Safari/iOS and some Android TTS engines can abort or silence
+      // the next utterance when cancel()+resume() is called immediately before speak().
+      // Cancellation is performed only by explicit pause/stop/navigation actions.
+      try { if (synth.paused) synth.resume(); } catch (_) {}
       const start = offset;
       utterance = new window.SpeechSynthesisUtterance(chunks[index].slice(start));
-      utterance.lang = 'es-ES'; utterance.rate = Number(rate.value);
+      utterance.lang = 'es-ES'; utterance.rate = Number(rate.value); utterance.volume = 1;
       utterance.voice = voices.find(item => item.voiceURI === voice.value) || voices.find(item => item.default) || voices[0] || null;
+      utterance.onstart = () => { if (token === generation) render('Reproduciendo voz en español'); };
       utterance.onboundary = event => {
         if (token !== generation || state !== 'playing') return;
         if (event.name === 'word' && Number.isFinite(event.charIndex)) offset = Math.min(chunks[index].length - 1, start + event.charIndex);
@@ -104,7 +107,9 @@
       };
       utterance.onerror = event => {
         if (token !== generation) return;
-        state = 'paused'; render(event.error === 'not-allowed' ? 'Pulsa Reanudar para permitir el audio' : 'La voz no pudo continuar. Elige otra voz y pulsa Reanudar');
+        state = 'paused';
+        const errors = {'not-allowed':'El navegador bloqueó el audio. Toca Reanudar.', 'audio-busy':'La salida de audio está ocupada. Intenta de nuevo.', 'language-unavailable':'No hay voz en español instalada. Elige una voz disponible en tu teléfono.', 'voice-unavailable':'La voz seleccionada no está disponible. Elige la voz del dispositivo.'};
+        render(errors[event.error] || 'La lectura se interrumpió. Toca Reanudar o selecciona otra voz.');
       };
       render(); remember();
       try { synth.speak(utterance); } catch (_) { state = 'paused'; render('No se pudo iniciar la voz. Elige otra voz e inténtalo'); }
@@ -121,7 +126,11 @@
       if (Number.isInteger(saved.offset)) offset = Math.max(0, Math.min(chunks[index].length - 1, saved.offset));
     }
     render(saved && (index || offset) ? 'Punto de escucha recuperado' : undefined);
-    play.addEventListener('click', speak);
+    play.addEventListener('click', () => {
+      // Mantener la primera invocación dentro del gesto táctil del usuario.
+      // Algunos navegadores móviles requieren una voz activada por un toque real.
+      speak();
+    });
     pause.addEventListener('click', () => { cancel(); state = 'paused'; remember(); render(); });
     stop.addEventListener('click', () => { cancel(); state = 'idle'; index = 0; offset = 0; remember(); render('Escucha detenida'); });
     previous.addEventListener('click', () => move(index - 1)); next.addEventListener('click', () => move(index + 1));
@@ -134,6 +143,11 @@
     window.addEventListener('pageshow', event => { if (event.persisted) render('Escucha en pausa'); });
     document.addEventListener('click', event => { if (event.target.closest?.('#books-close-access')) { cancel(); state = 'paused'; } });
     if (location.hash === '#audiolibro') { panel.scrollIntoView(); play.focus({preventScroll: true}); }
+    document.addEventListener('visibilitychange', () => {
+      // No volver a iniciar speechSynthesis sin gesto del usuario al regresar
+      // de una llamada, bloqueo de pantalla o cambio de aplicación móvil.
+      if (document.hidden && state === 'playing') { cancel(); state = 'paused'; remember(); render('Lectura pausada: toca Reanudar al volver a la página'); }
+    });
   }
   if (document.documentElement.classList.contains('books-access-granted')) initialize();
   else document.addEventListener('books-access-granted', initialize, {once: true});
