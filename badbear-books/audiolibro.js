@@ -85,8 +85,16 @@
     }
     function cancel() { generation++; clearTimeout(startTimer); startTimer = null; try { synth.cancel(); } catch (_) {} utterance = null; }
     function activeVoice() {
-      loadVoices();
-      return voices.find(item => item.voiceURI === voice.value) || voices.find(item => item.localService && /^es(?:-|_|$)/i.test(item.lang)) || voices.find(item => item.default) || voices[0] || null;
+      // No fuerces una voz instalada en otro motor: Safari y Android pueden
+      // silenciar la síntesis cuando se asigna una voz no compatible.
+      const choice = voice.value;
+      const available = synth.getVoices();
+      if (choice) return available.find(item => item.voiceURI === choice) || null;
+      // El navegador móvil resuelve su propia voz a partir de utterance.lang.
+      // En escritorio seguimos prefiriendo una voz española disponible.
+      if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) return null;
+      return available.find(item => item.default && /^es(?:-|_|$)/i.test(item.lang))
+        || available.find(item => /^es(?:-|_|$)/i.test(item.lang)) || null;
     }
     function voiceWatchdog(token) {
       clearTimeout(startTimer);
@@ -97,15 +105,24 @@
       }, 7000);
     }
     function testVoice() {
-      cancel(); started = false; state = 'idle';
+      // Un cancel() inmediatamente seguido de speak() puede producir silencio
+      // en Web Speech móvil. Solo cancelar si existe síntesis pendiente.
+      clearTimeout(startTimer); startTimer = null;
+      if (synth.speaking || synth.pending || synth.paused) {
+        try { synth.cancel(); } catch (_) {}
+      }
+      generation++; utterance = null;
+      started = false; state = 'idle';
       const token = ++generation;
       const sample = new SpeechSynthesisUtterance('Prueba de voz de Badbear Books. Si escuchas este mensaje, el audio funciona.');
-      sample.lang = 'es-ES'; sample.rate = 1; sample.volume = 1; sample.voice = activeVoice();
+      sample.lang = 'es-ES'; sample.rate = 1; sample.volume = 1;
+      const selectedVoice = activeVoice();
+      if (selectedVoice) sample.voice = selectedVoice;
       sample.onstart = () => { if (token === generation) { started = true; clearTimeout(startTimer); startTimer = null; status.textContent = 'Prueba de voz iniciada. ¿Escuchas el mensaje?'; } };
       sample.onend = () => { if (token === generation) { clearTimeout(startTimer); startTimer = null; status.textContent = 'Prueba terminada. Si no hubo sonido, revisa el volumen multimedia y la voz del sistema.'; } };
       sample.onerror = event => { if (token === generation) { clearTimeout(startTimer); status.textContent = 'Error de voz: ' + (event.error || 'desconocido') + '. Revisa el servicio de síntesis de voz.'; } };
       utterance = sample;
-      try { if (synth.paused) synth.resume(); synth.speak(sample); voiceWatchdog(token); }
+      try { synth.speak(sample); voiceWatchdog(token); }
       catch (_) { status.textContent = 'El navegador no pudo iniciar la prueba de voz.'; }
     }
     function speak() {
@@ -115,11 +132,12 @@
       // IMPORTANT: Safari/iOS and some Android TTS engines can abort or silence
       // the next utterance when cancel()+resume() is called immediately before speak().
       // Cancellation is performed only by explicit pause/stop/navigation actions.
-      try { if (synth.paused) synth.resume(); } catch (_) {}
+      // No llamar a resume() si no existe una pausa activa real.
       const start = offset;
       utterance = new window.SpeechSynthesisUtterance(chunks[index].slice(start));
       utterance.lang = 'es-ES'; utterance.rate = Number(rate.value); utterance.volume = 1;
-      utterance.voice = activeVoice();
+      const selectedVoice = activeVoice();
+      if (selectedVoice) utterance.voice = selectedVoice;
       utterance.onstart = () => { if (token === generation) { started = true; clearTimeout(startTimer); startTimer = null; render('Motor de voz iniciado'); } };
       utterance.onboundary = event => {
         if (token !== generation || state !== 'playing') return;
