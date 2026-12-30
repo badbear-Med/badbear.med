@@ -74,7 +74,33 @@ jobs:
           python badbear-music/scripts/sync_r2_catalog.py \
             --objects "$RUNNER_TEMP/r2-music-objects.json"
 
-      - name: Publish catalog only when changed
+      - name: Refresh player catalog version only when music changes
+        shell: bash
+        run: |
+          set -euo pipefail
+          if git diff --quiet -- badbear-music/catalog.js; then
+            echo "No new audio objects; existing player files remain unchanged."
+            exit 0
+          fi
+          python - <<'PY'
+          import os
+          import re
+          from pathlib import Path
+          version = "r2-sync-" + os.environ["GITHUB_RUN_ID"]
+          for name in ("app.html", "badbear-music/index.html", "badbear-music/player.html"):
+              path = Path(name)
+              original = path.read_text(encoding="utf-8")
+              refreshed, count = re.subn(
+                  r'(badbear-music/)?catalog\\.js\\?v=[a-zA-Z0-9._-]+',
+                  lambda match: match.group(0).split("?")[0] + "?v=" + version,
+                  original
+              )
+              if count != 1:
+                  raise RuntimeError(f"Expected exactly one catalog version in {name}, found {count}")
+              path.write_text(refreshed, encoding="utf-8")
+          PY
+
+      - name: Publish catalog and player references only when changed
         shell: bash
         run: |
           set -euo pipefail
@@ -84,6 +110,6 @@ jobs:
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -- badbear-music/catalog.js
+          git add -- badbear-music/catalog.js app.html badbear-music/index.html badbear-music/player.html
           git commit -m "Sync newly uploaded BADBEAR.MUSIC tracks from R2"
           git push origin HEAD:main
