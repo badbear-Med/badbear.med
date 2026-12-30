@@ -78,6 +78,11 @@ window.BADBEAR_MUSIC_CATALOG = (() => {
         "id": "latin-nunca-nos-despedimos",
         "title": "Nunca nos despedimos · WAV",
         "src": "audios/badbear-latin/NUNCA NOS DESPEDIMOS.wav"
+      },
+      {
+        "id": "badbear-latin-ya-cambio-mi-perspectiva",
+        "title": "YA CAMBIO MI PERSPECTIVA",
+        "src": "audios/badbear-latin/YA CAMBIO MI PERSPECTIVA.mp3"
       }
     ]
   },
@@ -385,6 +390,51 @@ window.BADBEAR_MUSIC_CATALOG = (() => {
         "id": "badbear-valada-sanar",
         "title": "sanar",
         "src": "audios/badbear.valada/sanar.mp3"
+      },
+      {
+        "id": "badbear-valada-entre-el-amor-y-el-dolor",
+        "title": "ENTRE EL AMOR Y EL DOLOR",
+        "src": "audios/badbear.valada/ENTRE EL AMOR Y EL DOLOR.mp3"
+      },
+      {
+        "id": "badbear-valada-lo-mas-bonito-que-me-dio-la-vida-1",
+        "title": "LO MAS BONITO QUE ME DIO LA VIDA (1)",
+        "src": "audios/badbear.valada/LO MAS BONITO QUE ME DIO LA VIDA (1).mp3"
+      },
+      {
+        "id": "badbear-valada-lo-mas-bonito-que-me-dio-la-vida",
+        "title": "LO MAS BONITO QUE ME DIO LA VIDA",
+        "src": "audios/badbear.valada/LO MAS BONITO QUE ME DIO LA VIDA.mp3"
+      },
+      {
+        "id": "badbear-valada-no-soy-el-de-antes",
+        "title": "NO SOY EL DE AntES",
+        "src": "audios/badbear.valada/NO SOY EL DE AntES.mp3"
+      },
+      {
+        "id": "badbear-valada-te-suelto-pero-te-ame-1",
+        "title": "TE SUELTO PERO TE AME (1)",
+        "src": "audios/badbear.valada/TE SUELTO PERO TE AME (1).mp3"
+      },
+      {
+        "id": "badbear-valada-aucencia",
+        "title": "aucencia",
+        "src": "audios/badbear.valada/aucencia.mp3"
+      },
+      {
+        "id": "badbear-valada-donde-no-hay-paz",
+        "title": "donde no hay paz",
+        "src": "audios/badbear.valada/donde no hay paz.mp3"
+      },
+      {
+        "id": "badbear-valada-indiferencia",
+        "title": "indiferencia",
+        "src": "audios/badbear.valada/indiferencia.mp3"
+      },
+      {
+        "id": "badbear-valada-sanar-1",
+        "title": "sanar (1)",
+        "src": "audios/badbear.valada/sanar (1).mp3"
       }
     ]
   }
