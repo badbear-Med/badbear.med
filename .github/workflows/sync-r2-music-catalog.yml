@@ -91,7 +91,7 @@ jobs:
               path = Path(name)
               original = path.read_text(encoding="utf-8")
               refreshed, count = re.subn(
-                  r'(badbear-music/)?catalog\\.js\\?v=[a-zA-Z0-9._-]+',
+                  r'(badbear-music/)?catalog\.js\?v=[a-zA-Z0-9._-]+',
                   lambda match: match.group(0).split("?")[0] + "?v=" + version,
                   original
               )
