@@ -27,6 +27,10 @@ jobs:
               "https://wajomea.group/badbear-music/index.html",
               "https://wajomea.group/app.html",
               "https://www.wajomea.group/app.html",
+              "https://wajomea.group/assets/css/badbear-shell.css?v=20261010-speed2",
+              "https://wajomea.group/assets/js/badbear-shell.js?v=20261213-curriculum-accordion2",
+              "https://wajomea.group/assets/css/clean-navigation.css?v=20261011-clean-navigation2",
+              "https://wajomea.group/badbear-campus/student.js?v=20261018-menu1",
           ]
           for url in urls:
               try:
@@ -39,6 +43,7 @@ jobs:
                       print("Cache:", response.headers.get("CF-Cache-Status"), "Age:", response.headers.get("Age"))
                       print("Has Balada:", '"name": "Badbear Balada"' in raw)
                       print("Has new Latin track:", "YA CAMBIO MI PERSPECTIVA.mp3" in raw)
+                      print("First 120 chars:", repr(raw[:120]))
                       print("Audio entries:", raw.count('"src": "audios/'))
                       print("Catalog versions:", [part[:65] for part in raw.split("catalog.js?v=")[1:3]])
               except Exception as error:
